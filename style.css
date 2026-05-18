@@ -455,12 +455,18 @@ footer {
 }
 
 .project-image {
-  width: 80px;
-  height: 80px;
+  width: 150px;
+  height: 96px;
   border-radius: 8px;
   object-fit: cover;
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4px 12px rgba(109, 40, 217, 0.15);
+}
+
+.project-image.paper-figure {
+  object-fit: contain;
+  background: #ffffff;
+  padding: 6px;
 }
 
 .project-content {
@@ -563,6 +569,9 @@ p a {
 p a[href*="dgist.ac.kr"] {
   color: #6d28d9;
 } /* Purple for DGIST */
+p a[href*="cell.postech.ac.kr"] {
+  color: #6d28d9;
+} /* Purple for CELL */
 p a[href*="yu.ac.kr"] {
   color: #d97706;
 } /* Amber for Yeungnam University */
