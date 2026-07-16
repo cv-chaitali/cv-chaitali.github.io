@@ -12,7 +12,6 @@
   --bg-color: #1e1e1e;
   --text-color: #f0f0f0;
   --highlight-color: #8b5cf6;
-  /* Dark mode overrides for section backgrounds */
   --update-color: #444;
   --paper-color: #444;
   --project-color: #444;
@@ -107,7 +106,6 @@ body {
   transform: rotate(15deg) scale(1.1);
 }
 
-/* Dark mode overrides */
 [data-theme="dark"] .nav-links {
   background: rgba(30, 30, 30, 0.6);
   border-color: rgba(255, 255, 255, 0.08);
@@ -121,7 +119,7 @@ body {
 
 [data-theme="dark"] .theme-toggle {
   background: rgba(255, 255, 255, 0.05);
-  color: #fbbf24; /* Sun color */
+  color: #fbbf24;
 }
 
 [data-theme="dark"] .theme-toggle:hover {
@@ -151,8 +149,8 @@ body {
 .profile-header {
   display: flex;
   align-items: center;
-  gap: 15px; /* Space between logo and text */
-  justify-content: center; /* Center alignment */
+  gap: 15px;
+  justify-content: center;
   margin-bottom: 10px;
 }
 
@@ -179,10 +177,24 @@ body {
   margin-bottom: 5px;
 }
 
+.profile-native-name {
+  margin-top: 2px !important;
+  color: var(--highlight-color);
+  font-size: 12px !important;
+  letter-spacing: 0.04em;
+}
+
+.philosophy-line {
+  margin-top: 6px !important;
+  font-size: 10px !important;
+  color: var(--text-color);
+  opacity: 0.62;
+}
+
 .profile-line {
   width: 100%;
   height: 2px;
-  background-color: var(--text-color); /* Matches theme */
+  background-color: var(--text-color);
   border: none;
   margin: 5px 0;
 }
@@ -294,7 +306,6 @@ footer {
   }
 }
 
-/* Updates, Papers, Projects Sections */
 .updates,
 .papers,
 .projects {
@@ -342,7 +353,6 @@ footer {
   padding-left: 0;
 }
 
-/* Common styling for item blocks */
 .update-item,
 .paper-item,
 .project-item {
@@ -361,7 +371,6 @@ footer {
   box-shadow: 0 8px 24px rgba(109, 40, 217, 0.15);
 }
 
-/* Enhanced paper item animations */
 .paper-item {
   border-left: 3px solid transparent;
   margin-bottom: 30px;
@@ -373,7 +382,6 @@ footer {
   box-shadow: 0 12px 32px rgba(109, 40, 217, 0.2);
 }
 
-/* Enhanced project item animations */
 .project-item {
   border: 1px solid rgba(109, 40, 217, 0.1);
 }
@@ -393,7 +401,6 @@ footer {
   margin-right: 10px;
 }
 
-/* Year and Venue Badge Styling */
 .paper-item .year-badge {
   display: inline-block;
   font-weight: 700;
@@ -508,10 +515,9 @@ footer {
   }
 }
 
-/* Social Links */
 .social-links {
   display: flex;
-  justify-content: center; /* Center align */
+  justify-content: center;
   align-items: center;
   gap: 15px;
   margin-top: 15px;
@@ -537,7 +543,6 @@ footer {
   transition: filter 0.3s ease;
 }
 
-/* Adapt social icons for dark/light themes */
 [data-theme="dark"] .social-icon img {
   filter: invert(100%) sepia(0%) saturate(0%) brightness(200%) contrast(100%);
 }
@@ -547,7 +552,6 @@ footer {
   box-shadow: 0 2px 8px rgba(139, 92, 246, 0.2);
 }
 
-/* Enhanced Hover effect with animation */
 .social-icon:hover {
   transform: translateY(-5px) scale(1.1);
   background: var(--highlight-color);
@@ -559,57 +563,49 @@ footer {
   filter: invert(100%) brightness(200%);
 }
 
-/* Default link styling */
 p a {
   text-decoration: none;
   font-weight: bold;
 }
 
-/* Color-specific link styling */
 p a[href*="dgist.ac.kr"] {
   color: #6d28d9;
-} /* Purple for DGIST */
+}
 p a[href*="cell.postech.ac.kr"] {
   color: #6d28d9;
-} /* Purple for CELL */
+}
 p a[href*="yu.ac.kr"] {
   color: #d97706;
-} /* Amber for Yeungnam University */
+}
 p a[href*="kangwon.ac.kr"] {
   color: #059669;
-} /* Green for Kangwon University */
+}
 p a[href*="x-up-lab.github.io"] {
   color: #ef4444;
-} /* Red for Xiatian Zhu’s Lab */
+}
 p a[href*="wixsite.com"] {
   color: #2563eb;
-} /* Blue for Professor Kim Sungho */
+}
 p a[href*="drdo.gov.in"],
 p a[href*="drl.drdo.gov.in"] {
   color: #dc2626;
-} /* Deep Red for DRDO */
+}
 
-/* Hover effect for links */
 p a:hover {
   filter: brightness(1.2);
 }
 
-/* Dark mode overrides for item backgrounds to ensure visibility */
 [data-theme="dark"] .updates .update-item {
-  background-color: #444; /* Contrast against var(--update-color) */
+  background-color: #444;
 }
 
 [data-theme="dark"] .papers .paper-item {
-  background-color: #555; /* Contrast against var(--paper-color) */
+  background-color: #555;
 }
 
 [data-theme="dark"] .projects .project-item {
-  background-color: #666; /* Contrast against var(--project-color) */
+  background-color: #666;
 }
-
-/* ============================================
-   Creative Updates Section with Toggle
-   ============================================ */
 
 .updates-header {
   display: flex;
@@ -662,7 +658,6 @@ p a:hover {
   box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
 }
 
-/* Update item animations */
 .update-item {
   opacity: 1;
   max-height: 200px;
@@ -677,7 +672,6 @@ p a:hover {
   padding: 0;
 }
 
-/* Add timeline indicator for updates */
 .update-item::before {
   content: "📌";
   margin-right: 10px;
@@ -689,7 +683,6 @@ p a:hover {
   content: "📁";
 }
 
-/* Archive updates styling - muted colors */
 .update-item[data-category="archive"] {
   background-color: rgba(128, 128, 128, 0.15) !important;
   border-left-color: rgba(128, 128, 128, 0.4);
@@ -715,7 +708,6 @@ p a:hover {
   color: rgba(160, 160, 160, 0.6) !important;
 }
 
-/* Conference Timeline */
 .conference-timeline {
   max-width: 900px;
   margin: 30px auto;
@@ -795,7 +787,7 @@ p a:hover {
   height: 10px;
   background: var(--highlight-color);
   border-radius: 50%;
-  box-shadow: 0 0 0 4px var(--bg-color); /* Gap effect */
+  box-shadow: 0 0 0 4px var(--bg-color);
 }
 
 .timeline-item {
@@ -872,7 +864,7 @@ p a:hover {
 
 .conf-rating {
   font-weight: bold;
-  color: #e67e22; /* Orange for rating */
+  color: #e67e22;
 }
 
 .conf-tba {
@@ -890,7 +882,6 @@ p a:hover {
   opacity: 0.7;
 }
 
-/* Floating Timeline Button */
 .floating-timeline-btn {
   position: fixed;
   bottom: 30px;
@@ -918,7 +909,7 @@ p a:hover {
 .floating-timeline-btn:hover {
   transform: translateY(-5px) scale(1.05);
   box-shadow: 0 8px 24px rgba(109, 40, 217, 0.6);
-  background: #5b21b6; /* Darker shade */
+  background: #5b21b6;
 }
 
 [data-theme="dark"] .floating-timeline-btn {
@@ -929,7 +920,6 @@ p a:hover {
   box-shadow: 0 8px 24px rgba(139, 92, 246, 0.6);
 }
 
-/* Typing Animation */
 .typing-effect {
   overflow: hidden;
   border-right: 2px solid var(--highlight-color);
@@ -949,7 +939,6 @@ p a:hover {
   50% { border-color: var(--highlight-color) }
 }
 
-/* Scroll Reveal */
 .reveal {
   opacity: 0;
   transform: translateY(30px);
@@ -961,7 +950,6 @@ p a:hover {
   transform: translateY(0);
 }
 
-/* Profile Image Pulse */
 .profile-logo {
   animation: pulse-border 3s infinite;
 }
@@ -972,7 +960,6 @@ p a:hover {
   100% { box-shadow: 0 0 0 0 rgba(109, 40, 217, 0); }
 }
 
-/* Hover Card Effect */
 .paper-item, .project-item, .update-item {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
 }
@@ -982,9 +969,6 @@ p a:hover {
   box-shadow: 0 10px 30px rgba(0,0,0,0.1);
 }
 
-/* ============================================
-   Dropdown Nav (Etc menu)
-   ============================================ */
 .nav-dropdown {
   position: relative;
   display: inline-block;
@@ -1018,7 +1002,7 @@ p a:hover {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(109, 40, 217, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.6);
   padding: 8px;
-  padding-top: 14px; /* visual gap pushed inside so no hover dead zone */
+  padding-top: 14px;
   min-width: 170px;
   opacity: 0;
   pointer-events: none;
@@ -1026,7 +1010,6 @@ p a:hover {
   z-index: 200;
 }
 
-/* invisible bridge fills the space between toggle and menu */
 .nav-dropdown::after {
   content: "";
   position: absolute;

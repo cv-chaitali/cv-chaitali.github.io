@@ -3,154 +3,189 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AIzora - Paper 1 Summary</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <meta name="theme-color" content="#f2eadb">
+  <title>AIzora - Self-Distillation Bridges the Distribution Gap</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css?v=20260716-katex">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="katex-init.js?v=20260716"></script>
 </head>
-<body>
-  <header>
-    <h1>Paper 1: Self-Distillation Bridges Distribution Gap in Language Model Fine-Tuning</h1>
+<body class="article-page paper-article enhanced-article">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <header class="compact-header article-masthead">
+    <span class="eyebrow">Paper note / 01</span>
+    <h1>Self-Distillation Bridges the Distribution Gap</h1>
+    <p>Why targets rewritten by the seed language model can be easier to learn than externally authored responses.</p>
+    <div class="article-meta-line">
+      <span>8 min read</span>
+      <span>Fine-tuning</span>
+      <span>Distillation process lab</span>
+    </div>
   </header>
   <nav>
-    <a href="paper-summary.html">Back to Paper Summaries</a>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
+    <a href="paper-summary.html" class="active">Paper library</a>
+    <a href="index.html">Mind map</a>
+    <a href="blog.html">Blogs</a>
+    <a href="../index.html">Portfolio</a>
   </nav>
-  <main style="max-width: 800px; margin: 0 auto;">
-    <h2>Paper Summary</h2>
-    <p><strong>Note:</strong> Images and equations are from the original paper.</p>
-    <p>Paper reference:</p>
-    <pre><code class="language-python">
-@article{yang2024self,
-title={Self-distillation bridges distribution gap in language model fine-tuning},
-author={Yang, Zhaorui and Pang, Tianyu and Feng, Haozhe and Wang, Han and Chen, Wei and Zhu, Minfeng and Liu, Qian},
-journal={arXiv preprint arXiv:2402.13669},
-year={2024}
-}
-    </code></pre>
-    <p><strong>Abstract</strong>: In this paper the authors assume that the performance gap in fine-tuned models is caused by a distribution mismatch between the LLM and the task dataset.</p>
-    <p>This summary includes:</p>
-    <ol>
-      <li><a href="#how">How did they solve this?</a></li>
-      <li><a href="#results">Paper Results</a></li>
-    </ol>
-    <h3 id="how">How did they solve this?</h3>
-    <p>The image below shows how the distilled data is created in the paper:</p>
-    <img src="figures/paper_1_method.png" alt="Method" style="max-width: 100%; height: auto;">
-    <p>Then, consider the following expression:</p>
+
+  <main class="content article-content">
+    <h2>The problem: correct data can still feel foreign</h2>
     <p>
-      \[
-      \tilde{y} \sim f_{\theta}(y \mid c^{t}, x^{t}, y^{t}).
-      \]
+      Supervised fine-tuning assumes that a high-quality response is automatically a good learning target. This paper argues that
+      another factor matters: the response distribution may differ from the seed model’s natural distribution. The model must then
+      learn both the task and an unfamiliar response style.
     </p>
-    <p>Here, \(f_{\theta}\) is a seed language model (LM) parameterized by \(\theta\), while \(c^{t}, x^{t}, y^{t}\) are the context, instruction, and output. Using the seed model, they regenerate (or rephrase) the output \(y^{t}\) to obtain \(\tilde{y}\), matching the LM's distribution.</p>
-    <p>The following equation shows how quality is maintained. If \(\tilde{y}\) is similar to \(y^{t}\), then \(\tilde{y}\) is kept; otherwise, \(y^{t}\) is used. In this case, \(\tilde{y}'\) is the final (distilled) output.</p>
-    <p>
-      \[
-      \tilde{y}' = 
-      \begin{cases} 
-      \tilde{y} & \text{if } \text{Extract}(\tilde{y}) = y^{t}, \\
-      y^{t} & \text{otherwise}.
-      \end{cases}
-      \]
-    </p>
-    <p>Finally, the loss function for fine-tuning is defined as:</p>
-    <p>
-      \[
-      L_{\text{SDFT}}(\theta) = -\log f_{\theta}(\tilde{y}' \mid c^{t}, x^{t})
-      \]
-    </p>
-    <h3 id="results">Paper Results</h3>
-    <p>The table below shows that the proposed method improves fine-tuning quality compared to the vanilla approach:</p>
-    <img src="figures/paper_1_result_table.png" alt="Results" style="max-width: 100%; height: auto;">
-    
-    <!-- Comments Section -->
-    <div class="comments-section">
-      <h3>💬 Comments</h3>
-      
-      <div class="comment-form">
-        <input type="text" id="commentName" placeholder="Your name">
-        <textarea id="commentText" placeholder="Share your thoughts..."></textarea>
-        <button id="addCommentBtn">Post Comment</button>
+    <div class="article-takeaway">
+      <strong>Core hypothesis</strong>
+      Rewrite the target with the seed model while preserving the correct answer. The semantics stay fixed, but the surface form moves
+      closer to language the model already assigns high probability.
+    </div>
+
+    <section class="concept-lab process-lab" data-process-lab>
+      <div class="lab-heading">
+        <span>Interactive figure 01</span>
+        <h3>From external target to model-compatible target</h3>
+        <p>Move through the four stages of self-distillation.</p>
       </div>
-      
-      <div class="comments-list" id="commentsList">
-        <p class="no-comments">No comments yet. Be the first to comment!</p>
+      <div class="process-track">
+        <button type="button" data-process-step>1. Original pair</button>
+        <button type="button" data-process-step>2. Regenerate</button>
+        <button type="button" data-process-step>3. Verify</button>
+        <button type="button" data-process-step>4. Fine-tune</button>
       </div>
+
+      <div class="process-scene distill-scene" data-process-scene>
+        <div class="distill-card">
+          <span>Instruction</span>
+          <strong>“What is the capital of Australia?”</strong>
+          <p>The task input comes from the supervised dataset.</p>
+        </div>
+        <div class="distill-arrow">→</div>
+        <div class="distill-card">
+          <span>External target</span>
+          <strong>“The Commonwealth capital is Canberra.”</strong>
+          <p>Correct, but its style may be atypical for the seed model.</p>
+        </div>
+      </div>
+
+      <div class="process-scene distill-scene" data-process-scene>
+        <div class="distill-card">
+          <span>Seed model distribution</span>
+          <strong>Likely response forms</strong>
+          <div class="distribution-bars">
+            <i style="--width:88%;--bar-color:#187b70"></i>
+            <i style="--width:62%;--bar-color:#187b70"></i>
+            <i style="--width:35%;--bar-color:#187b70"></i>
+          </div>
+        </div>
+        <div class="distill-arrow">→</div>
+        <div class="distill-card">
+          <span>Regenerated target</span>
+          <strong>“Australia’s capital is Canberra.”</strong>
+          <p>The model expresses the same answer in its own higher-probability style.</p>
+        </div>
+      </div>
+
+      <div class="process-scene distill-scene" data-process-scene>
+        <div class="distill-card">
+          <span>Answer extraction</span>
+          <strong>Canberra = Canberra</strong>
+          <p>The distilled response is accepted because its extracted answer matches the original target.</p>
+        </div>
+        <div class="distill-arrow">✓</div>
+        <div class="distill-card">
+          <span>Fallback rule</span>
+          <strong>Mismatch? Keep the original.</strong>
+          <p>Verification prevents stylistic rewriting from silently changing the label.</p>
+        </div>
+      </div>
+
+      <div class="process-scene distill-scene" data-process-scene>
+        <div class="distill-card">
+          <span>Training target</span>
+          <strong>Model-compatible and label-consistent</strong>
+          <p>The final response is used in ordinary teacher-forced fine-tuning.</p>
+        </div>
+        <div class="distill-arrow">→</div>
+        <div class="distill-card">
+          <span>Expected effect</span>
+          <strong>Less distribution shift</strong>
+          <p>The model spends more capacity learning the task and less adapting to unfamiliar wording.</p>
+        </div>
+      </div>
+      <button class="process-next" type="button" data-process-next>Next stage</button>
+    </section>
+
+    <h2>The self-distillation objective</h2>
+    <p>
+      Given context \(c^t\), instruction \(x^t\), and original target \(y^t\), the seed model samples a regenerated response:
+    </p>
+    <div class="equation-block">
+      \[
+        \widetilde{y}\sim f_{\theta}\!\left(y\mid c^t,x^t,y^t\right).
+      \]
+    </div>
+    <p>
+      The original target is included in the regeneration prompt so the model can preserve the task answer while changing its form.
+      A task-specific extractor verifies correctness:
+    </p>
+    <div class="equation-block">
+      \[
+        \widetilde{y}'=
+        \begin{cases}
+          \widetilde{y},
+          & \text{if }\operatorname{Extract}(\widetilde{y})
+            =\operatorname{Extract}(y^t),\\
+          y^t,
+          & \text{otherwise}.
+        \end{cases}
+      \]
+    </div>
+    <p>The verified response becomes the fine-tuning target:</p>
+    <div class="equation-block">
+      \[
+        \mathcal{L}_{\mathrm{SDFT}}(\theta)
+        =
+        -\sum_{m=1}^{\lvert\widetilde{y}'\rvert}
+        \log f_{\theta}\!\left(
+          \widetilde{y}'_m
+          \mid c^t,x^t,\widetilde{y}'_{1:m-1}
+        \right).
+      \]
+    </div>
+
+    <h2>What changes in the data distribution?</h2>
+    <p>
+      Distillation does not create new labels. It reshapes response realizations. The rewritten targets tend to use token sequences
+      already favored by the seed model, which can reduce initial token-level surprise and stabilize optimization.
+    </p>
+    <img src="figures/paper_1_method.png" alt="Self-distillation method from the paper">
+
+    <h2>Results and interpretation</h2>
+    <p>
+      The reported results show consistent gains over vanilla supervised fine-tuning in the evaluated settings. The important
+      interpretation is not simply “synthetic data is better.” The benefit comes from retaining task correctness while reducing the
+      response-distribution mismatch between dataset and model.
+    </p>
+    <img src="figures/paper_1_result_table.png" alt="Self-distillation experiment results">
+    <div class="article-takeaway">
+      <strong>What to test in practice</strong>
+      Measure answer preservation, token-level likelihood under the seed model, and downstream accuracy separately. A rewrite that is
+      more model-like but less correct defeats the purpose.
+    </div>
+
+    <div class="cta">
+      Reference:
+      Yang et al., “Self-Distillation Bridges the Distribution Gap in Language Model Fine-Tuning,” arXiv:2402.13669.
     </div>
   </main>
-  <footer style="text-align: center; padding: 20px 0;">
-    <p>© Chaitali & AI gang</p>
-  </footer>
-
-  <script>
-    const pageId = 'paper-1';
-    const commentsKey = `aizora_comments_${pageId}`;
-
-    // Load comments
-    function loadComments() {
-      const comments = JSON.parse(localStorage.getItem(commentsKey) || '[]');
-      const commentsList = document.getElementById('commentsList');
-      
-      if (comments.length === 0) {
-        commentsList.innerHTML = '<p class="no-comments">No comments yet. Be the first to comment!</p>';
-        return;
-      }
-      
-      commentsList.innerHTML = comments.map(comment => `
-        <div class="comment">
-          <div class="comment-header">
-            <span class="comment-author">${comment.author}</span>
-            <span class="comment-date">${new Date(comment.timestamp).toLocaleDateString()}</span>
-          </div>
-          <p class="comment-text">${comment.text}</p>
-          <button class="comment-delete" onclick="deleteComment('${comment.id}')">Delete</button>
-        </div>
-      `).join('');
-    }
-
-    // Add comment
-    document.getElementById('addCommentBtn').addEventListener('click', () => {
-      const name = document.getElementById('commentName').value.trim();
-      const text = document.getElementById('commentText').value.trim();
-      
-      if (!name || !text) {
-        alert('Please fill in both name and comment.');
-        return;
-      }
-      
-      const comments = JSON.parse(localStorage.getItem(commentsKey) || '[]');
-      const newComment = {
-        id: Date.now().toString(),
-        author: name,
-        text: text,
-        timestamp: new Date().toISOString()
-      };
-      
-      comments.unshift(newComment);
-      localStorage.setItem(commentsKey, JSON.stringify(comments));
-      
-      document.getElementById('commentName').value = '';
-      document.getElementById('commentText').value = '';
-      loadComments();
-    });
-
-    // Delete comment
-    window.deleteComment = function(commentId) {
-      if (!confirm('Are you sure you want to delete this comment?')) return;
-      
-      const comments = JSON.parse(localStorage.getItem(commentsKey) || '[]');
-      const filtered = comments.filter(c => c.id !== commentId);
-      localStorage.setItem(commentsKey, JSON.stringify(filtered));
-      loadComments();
-    };
-
-    // Initial load
-    loadComments();
-  </script>
+  <footer><p>AIzora / self-distillation and language-model fine-tuning</p></footer>
+  <script src="article-interactions.js?v=20260716-katex"></script>
 </body>
 </html>

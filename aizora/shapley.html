@@ -1,146 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2eadb">
   <title>AIzora - Shapley Value</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css?v=20260716-katex">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="katex-init.js?v=20260716"></script>
 </head>
-<body>
-  <header>
+<body class="article-page blog-article enhanced-article">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <header class="compact-header article-masthead">
+    <span class="eyebrow">Technical note / explainability</span>
     <h1>Shapley Value</h1>
+    <p>A fair way to attribute a prediction by averaging what each feature contributes across every possible arrival order.</p>
+    <div class="article-meta-line">
+      <span>10 min read</span>
+      <span>Game theory</span>
+      <span>Interactive coalition lab</span>
+    </div>
   </header>
   <nav>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Back to Blog</a>
-    <a href="paper-summary.html">Paper Summaries</a>
+    <a href="index.html">Mind map</a>
+    <a href="blog.html" class="active">Blog library</a>
+    <a href="paper-summary.html">Paper notes</a>
+    <a href="../index.html">Portfolio</a>
   </nav>
-  <main style="max-width: 800px; margin: 0 auto;">
-    <h2>Shapley Value</h2>
-    <p><strong>Note:</strong> If you think I should correct something, let me know 😊.</p>
-    <p>This blog includes:</p>
-    <ol>
-      <li><a href="#what-is-shapley-value">What is Shapley Value</a></li>
-      <li><a href="#why-shapley-value">Why do we use Shapley Value</a></li>
-      <li><a href="#shapley-by-hand">Shapley Value by Hand</a></li>
-      <li><a href="#shapley-by-code">Shapley Value by Code</a></li>
-    </ol>
 
-    <h3 id="what-is-shapley-value">What is Shapley Value</h3>
-    <p>Shapley value is a solution concept in game theory that measures the contribution of each team player (or feature) in a game (or model prediction).</p>
-
-    <h3 id="why-shapley-value">Where/Why Do We Use Shapley Value</h3>
-    <p>Shapley value is used in XAI (Explainable AI) to quantify the contribution of each feature to the outcome. Imagine a game played by 3 teams (A, B, and C) where team B wins. To fairly divide the prize money among players, the Shapley value helps determine each player's contribution. In machine learning, features are like players, and the prediction is the game outcome.</p>
-
-    <h3 id="shapley-by-hand">Shapley Value by Hand</h3>
-    <p>Consider the formula:</p>
+  <main class="content article-content">
+    <h2>Contribution depends on context</h2>
     <p>
-      \[
-      \phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|! (|N| - |S| - 1)!}{|N|!} \left[ v(S \cup \{i\}) - v(S) \right]
-      \]
+      A feature can look unimportant alone but become valuable when another feature is already present. Shapley values handle these
+      interactions by asking the same question in every coalition: how much does feature \(i\) change the value when it joins the
+      features already selected?
     </p>
-    <p>Here, <strong>N</strong> is the total number of features; <strong>S</strong> is a subset of features; <strong>v</strong> is a function (or model); and <strong>i</strong> is one feature. For example, assume <strong>v(S)</strong> has the following values:</p>
+    <div class="equation-block">
+      \[
+        \phi_i(v)
+        =
+        \sum_{S\subseteq N\setminus\{i\}}
+        \frac{|S|!\,(|N|-|S|-1)!}{|N|!}
+        \left[v(S\cup\{i\})-v(S)\right].
+      \]
+    </div>
+    <p class="equation-note">
+      The factorial weight is the probability that coalition \(S\) appears before feature \(i\) in a uniformly random permutation.
+    </p>
+
+    <section class="concept-lab" data-shapley-lab>
+      <div class="lab-heading">
+        <span>Interactive figure 01</span>
+        <h3>Follow one feature through every arrival order</h3>
+        <p>Choose a feature, then cycle permutations to see its marginal contribution before the final average.</p>
+      </div>
+      <div class="feature-pick" aria-label="Feature to explain">
+        <button type="button" data-feature="A" class="active">A</button>
+        <button type="button" data-feature="B">B</button>
+        <button type="button" data-feature="C">C</button>
+      </div>
+      <div class="lab-grid">
+        <div class="lab-canvas shapley-stage">
+          <div class="permutation-order" data-shapley-order></div>
+          <div class="marginal-equation">
+            <div><span>Value before</span><strong data-shapley-before>0</strong></div>
+            <span>→</span>
+            <div><span>Value after</span><strong data-shapley-after>0</strong></div>
+            <span>=</span>
+            <div><span>Marginal gain</span><strong data-shapley-marginal>0</strong></div>
+          </div>
+          <button class="permutation-next" type="button" data-shapley-next>Next permutation</button>
+        </div>
+        <aside class="lab-inspector">
+          <h4>Average over six orders</h4>
+          <p>The current permutation is one possible context. Fair attribution averages the marginal gain over all \(3!=6\) orders.</p>
+          <div class="lab-metric">
+            <span>Selected feature value</span>
+            <strong data-shapley-average>10.5</strong>
+          </div>
+          <div class="shapley-bars">
+            <div class="shapley-bar active" data-shapley-bar="A"><span>A</span><i></i><strong>10.5</strong></div>
+            <div class="shapley-bar" data-shapley-bar="B"><span>B</span><i></i><strong>14</strong></div>
+            <div class="shapley-bar" data-shapley-bar="C"><span>C</span><i></i><strong>5.5</strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <h2>A worked three-feature game</h2>
+    <p>Assume the model or game returns the following values for every subset:</p>
     <table>
       <thead>
-        <tr>
-          <th>Subset (S)</th>
-          <th>v(S)</th>
-        </tr>
+        <tr><th>Coalition \(S\)</th><th>\(v(S)\)</th><th>Interpretation</th></tr>
       </thead>
       <tbody>
-        <tr><td>{}</td><td>0</td></tr>
-        <tr><td>{A}</td><td>10</td></tr>
-        <tr><td>{B}</td><td>15</td></tr>
-        <tr><td>{C}</td><td>5</td></tr>
-        <tr><td>{A, B}</td><td>25</td></tr>
-        <tr><td>{A, C}</td><td>18</td></tr>
-        <tr><td>{B, C}</td><td>20</td></tr>
-        <tr><td>{A, B, C}</td><td>30</td></tr>
+        <tr><td>\(\varnothing\)</td><td>0</td><td>Baseline</td></tr>
+        <tr><td>\(\{A\}\)</td><td>10</td><td>A alone</td></tr>
+        <tr><td>\(\{B\}\)</td><td>15</td><td>B alone</td></tr>
+        <tr><td>\(\{C\}\)</td><td>5</td><td>C alone</td></tr>
+        <tr><td>\(\{A,B\}\)</td><td>25</td><td>A and B reinforce one another</td></tr>
+        <tr><td>\(\{A,C\}\)</td><td>18</td><td>A gains from C</td></tr>
+        <tr><td>\(\{B,C\}\)</td><td>20</td><td>B remains dominant</td></tr>
+        <tr><td>\(\{A,B,C\}\)</td><td>30</td><td>Full prediction</td></tr>
       </tbody>
     </table>
-    <p>To compute the Shapley value for feature A, for instance, you would substitute the values into the formula, sum the contributions, and divide by the number of permutations (3! = 6) to get \(\phi_A = 11\). Similarly, you would get <strong>13 for B</strong> and <strong>6 for C</strong>.</p>
+    <p>
+      For the order \(B\rightarrow A\rightarrow C\), feature A arrives after B. Its contribution in that order is
+      \(v(\{A,B\})-v(\{B\})=25-15=10\). In the order \(C\rightarrow A\rightarrow B\), its contribution is
+      \(v(\{A,C\})-v(\{C\})=18-5=13\). Averaging all orders gives:
+    </p>
+    <div class="equation-block">
+      \[
+        \phi_A=10.5,\qquad \phi_B=14,\qquad \phi_C=5.5,
+        \qquad
+        \phi_A+\phi_B+\phi_C=v(N)-v(\varnothing)=30.
+      \]
+    </div>
 
-    <h3 id="shapley-by-code">Shapley Value by Code</h3>
-    <p>Below is an example of how to compute Shapley values in Python:</p>
-    <pre><code class="language-python">
-import matplotlib.pyplot as plt
-import cv2
-import numpy as np
-import itertools
-from tqdm import tqdm
-import torch
-import torchvision.transforms as transforms
-from torchvision.models import resnet18
-from PIL import Image
+    <h2>Why this is useful in machine learning</h2>
+    <p>
+      In explainable AI, the players are input features, tokens, image regions, or internal components. The value function is usually
+      a model score evaluated with only a coalition present. SHAP methods differ mainly in how they define a “missing” feature and how
+      they approximate the exponential number of coalitions.
+    </p>
+    <ul>
+      <li><strong>Local explanations:</strong> explain why one prediction differs from a baseline.</li>
+      <li><strong>Global summaries:</strong> aggregate absolute Shapley values across many samples.</li>
+      <li><strong>Interaction analysis:</strong> inspect whether two features become useful together.</li>
+      <li><strong>Model debugging:</strong> detect reliance on leakage, artifacts, or sensitive variables.</li>
+    </ul>
+    <div class="article-takeaway">
+      <strong>Important limitation</strong>
+      Correlated features make “missingness” ambiguous. A feature can receive low credit because a correlated partner substitutes for it,
+      even when both are genuinely important to the data-generating process.
+    </div>
 
-def preprocess_image(image, size=(224, 224)):
-    transform = transforms.Compose([
-        transforms.Resize(size),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                             std=[0.229, 0.224, 0.225])
-    ])
-    return transform(image).unsqueeze(0)
-    
-def mask_image(image, mask, fill_value=0):
-    masked_image = image.clone()
-    for i in range(3):
-        masked_image[0, i][mask == 0] = fill_value
-    return masked_image
-    </code></pre>
-    <p>The code below shows how to compute the Shapley values given 4 image regions:</p>
-    <pre><code class="language-python">
-def shapley_values(image, model, feature_parts):
-    n = len(feature_parts)
-    shap_values = np.zeros(n)
-    S = list(itertools.chain.from_iterable(
-        itertools.combinations(range(n), r) for r in range(n + 1)
-    ))
-    with torch.no_grad():
-        for subset in tqdm(S, desc="Calculating Shapley values"):
-            subset_mask = sum(feature_parts[i] for i in subset) > 0
-            masked_image = mask_image(image, subset_mask)
-            output = model(masked_image).squeeze()
-            predicted_value = output.max().item()
-            for i in range(n):
-                if i not in subset:
-                    subset_with_i_mask = sum(feature_parts[j] for j in subset + (i,)) > 0
-                    masked_image_with_i = mask_image(image, subset_with_i_mask)
-                    output_with_i = model(masked_image_with_i).squeeze()
-                    predicted_value_with_i = output_with_i.max().item()
-                    marginal_contribution = predicted_value_with_i - predicted_value
-                    shap_values[i] += marginal_contribution / len(S)
-    return shap_values
+    <h2>Exact computation in Python</h2>
+    <pre><code class="language-python">from itertools import permutations
 
-# Example usage:
-image_path = "African_Bush_Elephant.jpg"
-image = Image.open(image_path).convert("RGB")
-image_tensor = preprocess_image(image)
-# Create four regions:
-height, width = image_tensor.shape[2:]
-region_masks = [
-    (np.zeros((height, width)), (0, height // 2, 0, width // 2)),
-    (np.zeros((height, width)), (0, height // 2, width // 2, width)),
-    (np.zeros((height, width)), (height // 2, height, 0, width // 2)),
-    (np.zeros((height, width)), (height // 2, height, width // 2, width))
-]
-feature_regions = []
-for mask, (x1, x2, y1, y2) in region_masks:
-    mask[x1:x2, y1:y2] = 1
-    feature_regions.append(torch.tensor(mask, dtype=torch.bool))
-shap_values = shapley_values(image_tensor, model, feature_regions)
-print("Shapley Values for each region:", shap_values)
-    </code></pre>
-    <p>Try loading your favorite model and play with the region size!</p>
+values = {
+    frozenset(): 0,
+    frozenset({"A"}): 10,
+    frozenset({"B"}): 15,
+    frozenset({"C"}): 5,
+    frozenset({"A", "B"}): 25,
+    frozenset({"A", "C"}): 18,
+    frozenset({"B", "C"}): 20,
+    frozenset({"A", "B", "C"}): 30,
+}
+
+def exact_shapley(players, target):
+    contributions = []
+    for order in permutations(players):
+        prefix = set(order[:order.index(target)])
+        with_target = prefix | {target}
+        contributions.append(
+            values[frozenset(with_target)] - values[frozenset(prefix)]
+        )
+    return sum(contributions) / len(contributions)
+
+print({player: exact_shapley(["A", "B", "C"], player)
+       for player in ["A", "B", "C"]})</code></pre>
+    <p>
+      Exact enumeration costs \(O(n!)\) permutations or \(O(2^n)\) coalitions, so real systems use sampling, model-specific shortcuts,
+      or surrogate explainers.
+    </p>
   </main>
-  <footer style="text-align: center; padding: 20px 0;">
-    <p>© Chaitali & AI gang</p>
-  </footer>
+  <footer><p>AIzora / explainability and game theory</p></footer>
+  <script src="article-interactions.js?v=20260716-katex"></script>
 </body>
 </html>

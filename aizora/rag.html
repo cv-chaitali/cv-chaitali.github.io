@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2eadb">
+  <title>AIzora - RAG Without the Mystery</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20260716-mathfix2">
+</head>
+<body class="article-page blog-article enhanced-article rag-page">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <header class="compact-header article-masthead">
+    <span class="eyebrow">Systems note / 01</span>
+    <h1>RAG without the mystery</h1>
+    <p>Retrieval-augmented generation, explained as a small system you can inspect rather than a magic feature you switch on.</p>
+    <div class="article-meta-line">
+      <span>18 min read</span>
+      <span>LLM systems</span>
+      <span>Three interactive labs</span>
+    </div>
+  </header>
+
+  <nav>
+    <a href="index.html">Mind map</a>
+    <a href="blog.html" class="active">Blog library</a>
+    <a href="paper-summary.html">Paper notes</a>
+    <a href="../index.html">Portfolio</a>
+  </nav>
+
+  <main class="rag-document">
+    <section class="rag-intro">
+      <span class="doc-label">RAG in one sentence</span>
+      <p class="rag-lede">Find the right evidence first, then ask the language model to answer from that evidence.</p>
+      <div class="doc-meta" aria-label="Article information">
+        <span>12 min read</span>
+        <span>LLM systems</span>
+        <span>Updated Jul 2026</span>
+      </div>
+    </section>
+
+    <article>
+      <section class="content compact-section">
+        <h2>From question to evidence</h2>
+        <p>
+          A language model is excellent at producing plausible language, but it is not a reliable database. Its training memory can be incomplete, stale, or too general for a private collection. RAG changes the order of work: instead of asking the model to remember everything, the application searches a knowledge source at query time and places the most useful passages beside the question.
+        </p>
+
+        <div class="rag-pipeline" aria-label="The four stages of a retrieval-augmented generation system">
+          <div class="rag-step">
+            <span class="rag-step-number">01</span>
+            <strong>Question</strong>
+            <small>Turn the request into a searchable representation.</small>
+          </div>
+          <span class="rag-arrow" aria-hidden="true">-&gt;</span>
+          <div class="rag-step">
+            <span class="rag-step-number">02</span>
+            <strong>Retrieve</strong>
+            <small>Find passages that are close in meaning.</small>
+          </div>
+          <span class="rag-arrow" aria-hidden="true">-&gt;</span>
+          <div class="rag-step">
+            <span class="rag-step-number">03</span>
+            <strong>Ground</strong>
+            <small>Keep the strongest evidence and its source.</small>
+          </div>
+          <span class="rag-arrow" aria-hidden="true">-&gt;</span>
+          <div class="rag-step">
+            <span class="rag-step-number">04</span>
+            <strong>Answer</strong>
+            <small>Generate a response constrained by context.</small>
+          </div>
+        </div>
+
+        <p class="mini-heading">Embeddings make meaning searchable</p>
+        <p>
+          An embedding model converts each passage and the incoming question into vectors. Nearby vectors tend to represent related ideas, which lets a query about a “student stipend” retrieve a passage titled “graduate funding policy” even when the exact words differ. Select a query below to see how the search point moves toward a different semantic neighborhood.
+        </p>
+
+        <figure class="viz-panel embedding-lab">
+          <figcaption class="figure-heading">
+            <span>Figure 01</span>
+            <strong>Semantic neighborhoods in an embedding space</strong>
+            <small>Closer points are stronger retrieval candidates.</small>
+          </figcaption>
+
+          <div class="viz-controls" aria-label="Choose a query for the embedding map">
+            <button type="button" class="query-btn active" data-query="funding">student stipend</button>
+            <button type="button" class="query-btn" data-query="retrieval">retrieval quality</button>
+            <button type="button" class="query-btn" data-query="vision">camera calibration</button>
+          </div>
+
+          <svg id="embeddingMap" class="embedding-map" viewBox="0 0 720 380" role="img" aria-labelledby="embeddingTitle embeddingDesc">
+            <title id="embeddingTitle">Interactive embedding map</title>
+            <desc id="embeddingDesc">Four semantic clusters for funding, policy, retrieval systems, and computer vision, with a query point that moves when a query button is selected.</desc>
+            <defs>
+              <pattern id="embeddingGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect x="1" y="1" width="718" height="378" rx="8" class="plot-bg"/>
+            <rect x="1" y="1" width="718" height="378" rx="8" fill="url(#embeddingGrid)" class="plot-grid"/>
+
+            <g class="embedding-cluster funding-cluster" data-cluster="funding">
+              <ellipse cx="155" cy="105" rx="105" ry="72" class="cluster-cloud"/>
+              <circle cx="104" cy="84" r="8" class="embedding-point"><title>scholarship amount</title></circle>
+              <circle cx="148" cy="64" r="7" class="embedding-point"><title>graduate funding</title></circle>
+              <circle cx="188" cy="110" r="9" class="embedding-point"><title>student stipend rules</title></circle>
+              <circle cx="126" cy="138" r="6" class="embedding-point"><title>monthly allowance</title></circle>
+              <circle cx="215" cy="75" r="6" class="embedding-point"><title>assistantship support</title></circle>
+              <text x="82" y="185" class="cluster-label">funding</text>
+            </g>
+
+            <g class="embedding-cluster retrieval-cluster" data-cluster="retrieval">
+              <ellipse cx="454" cy="105" rx="118" ry="76" class="cluster-cloud"/>
+              <circle cx="397" cy="77" r="7" class="embedding-point"><title>vector search</title></circle>
+              <circle cx="450" cy="60" r="8" class="embedding-point"><title>embedding model</title></circle>
+              <circle cx="505" cy="94" r="9" class="embedding-point"><title>retrieval evaluation</title></circle>
+              <circle cx="425" cy="132" r="6" class="embedding-point"><title>reranking candidates</title></circle>
+              <circle cx="488" cy="145" r="7" class="embedding-point"><title>context precision</title></circle>
+              <text x="401" y="190" class="cluster-label">retrieval systems</text>
+            </g>
+
+            <g class="embedding-cluster policy-cluster" data-cluster="policy">
+              <ellipse cx="235" cy="286" rx="115" ry="65" class="cluster-cloud"/>
+              <circle cx="174" cy="270" r="7" class="embedding-point"><title>policy revision</title></circle>
+              <circle cx="223" cy="248" r="6" class="embedding-point"><title>effective date</title></circle>
+              <circle cx="274" cy="275" r="9" class="embedding-point"><title>eligibility criteria</title></circle>
+              <circle cx="210" cy="315" r="7" class="embedding-point"><title>approved regulation</title></circle>
+              <circle cx="300" cy="318" r="6" class="embedding-point"><title>document version</title></circle>
+              <text x="185" y="360" class="cluster-label">policy</text>
+            </g>
+
+            <g class="embedding-cluster vision-cluster" data-cluster="vision">
+              <ellipse cx="560" cy="282" rx="110" ry="70" class="cluster-cloud"/>
+              <circle cx="506" cy="253" r="7" class="embedding-point"><title>camera matrix</title></circle>
+              <circle cx="557" cy="238" r="8" class="embedding-point"><title>checkerboard corners</title></circle>
+              <circle cx="612" cy="270" r="9" class="embedding-point"><title>intrinsic calibration</title></circle>
+              <circle cx="535" cy="315" r="6" class="embedding-point"><title>lens distortion</title></circle>
+              <circle cx="596" cy="325" r="7" class="embedding-point"><title>reprojection error</title></circle>
+              <text x="520" y="365" class="cluster-label">vision</text>
+            </g>
+
+            <g id="queryMarker" class="query-marker">
+              <circle id="queryRadius" cx="184" cy="106" r="52" class="query-radius"/>
+              <circle id="queryPoint" cx="184" cy="106" r="11" class="query-point"/>
+              <text id="queryLabel" x="201" y="103" class="query-label">student stipend</text>
+              <text id="queryHint" x="201" y="121" class="query-hint">query</text>
+            </g>
+          </svg>
+
+          <div class="similarity-strip" aria-live="polite">
+            <span>Nearest passages</span>
+            <ol id="similarityResults">
+              <li><strong>0.94</strong> student stipend rules</li>
+              <li><strong>0.89</strong> graduate funding</li>
+              <li><strong>0.82</strong> monthly allowance</li>
+            </ol>
+          </div>
+        </figure>
+
+        <p class="mini-heading">Chunking decides what the retriever can see</p>
+        <p>
+          Documents are split into passages before indexing. Very small chunks are focused but can lose definitions and surrounding conditions. Very large chunks preserve context but introduce unrelated text. The useful region is usually a balance, and it changes with document structure, query style, and model context length.
+        </p>
+
+        <figure class="viz-panel chunk-lab">
+          <figcaption class="figure-heading">
+            <span>Figure 02</span>
+            <strong>The chunk-size tradeoff</strong>
+            <small>Move the control to inspect how focus and context pull in opposite directions.</small>
+          </figcaption>
+
+          <svg class="chunk-plot" viewBox="0 0 720 300" role="img" aria-labelledby="chunkTitle chunkDesc">
+            <title id="chunkTitle">Chunk size tradeoff plot</title>
+            <desc id="chunkDesc">A plot where context coverage rises with chunk size, retrieval focus falls, and combined quality peaks in the middle.</desc>
+            <rect x="1" y="1" width="718" height="298" rx="8" class="plot-bg"/>
+            <g class="plot-lines">
+              <line x1="60" y1="45" x2="60" y2="240"/>
+              <line x1="60" y1="240" x2="680" y2="240"/>
+              <line x1="60" y1="175" x2="680" y2="175" class="grid-line"/>
+              <line x1="60" y1="110" x2="680" y2="110" class="grid-line"/>
+            </g>
+            <path d="M60 220 C170 185 300 118 680 68" class="plot-curve coverage-curve"/>
+            <path d="M60 65 C250 74 440 145 680 220" class="plot-curve focus-curve"/>
+            <path d="M60 205 C155 158 245 82 355 70 C475 64 590 132 680 202" class="plot-curve quality-curve"/>
+            <line id="chunkGuide" x1="317" y1="45" x2="317" y2="240" class="chunk-guide"/>
+            <circle id="chunkMarker" cx="317" cy="71" r="8" class="chunk-marker"/>
+            <text x="65" y="28" class="axis-label">signal</text>
+            <text x="618" y="270" class="axis-label">chunk size</text>
+            <text x="75" y="72" class="curve-label focus-label">focus</text>
+            <text x="573" y="62" class="curve-label coverage-label">context</text>
+            <text x="338" y="60" class="curve-label quality-label">combined quality</text>
+          </svg>
+
+          <div class="plot-legend" aria-hidden="true">
+            <span class="focus-key">retrieval focus</span>
+            <span class="coverage-key">context coverage</span>
+            <span class="quality-key">combined quality</span>
+          </div>
+          <div class="range-control">
+            <label for="chunkSlider">Chunk length <strong id="chunkReadout">420 tokens</strong></label>
+            <input id="chunkSlider" type="range" min="80" max="900" value="420" step="20">
+            <p id="chunkAdvice">Balanced: enough local context without carrying too much unrelated text.</p>
+          </div>
+        </figure>
+
+        <p class="mini-heading">Reranking adds precision</p>
+        <p>
+          Vector similarity is a fast first filter, not a final judgment. A reranker reads the question together with each candidate and assigns a sharper relevance score. This matters when many documents use similar vocabulary or when the best passage is semantically precise but not the nearest vector. A practical pattern is to retrieve broadly, rerank narrowly, and send only the strongest few passages to the generator.
+        </p>
+      </section>
+
+      <section class="content compact-section">
+        <h2>Grounding is the real product</h2>
+        <p>
+          Retrieval alone does not make an answer trustworthy. The prompt must tell the model to use the supplied evidence, distinguish missing information from known information, and preserve source references. The interface should make those references inspectable rather than hiding them behind fluent prose.
+        </p>
+
+        <figure class="viz-panel answer-lab">
+          <figcaption class="figure-heading">
+            <span>Figure 03</span>
+            <strong>How evidence changes an answer</strong>
+            <small>Switch between generation from memory and generation from retrieved context.</small>
+          </figcaption>
+
+          <div class="answer-mode-switch" aria-label="Choose answer mode">
+            <button type="button" class="answer-mode-btn" data-answer-mode="memory">Memory only</button>
+            <button type="button" class="answer-mode-btn active" data-answer-mode="grounded">Retrieved context</button>
+          </div>
+
+          <div class="answer-workspace" id="answerWorkspace">
+            <div class="source-stack" id="sourceStack">
+              <span class="workspace-label">Retrieved passages</span>
+              <div class="source-snippet"><strong>Funding policy / v3.2</strong><p>The doctoral stipend increases from March 2026.</p></div>
+              <div class="source-snippet"><strong>Finance notice / 14 Feb</strong><p>The updated amount appears in the March payroll cycle.</p></div>
+            </div>
+            <div class="answer-panel">
+              <span class="workspace-label">Generated answer</span>
+              <p id="answerText">The stipend increase begins in March 2026 and appears in the March payroll cycle.</p>
+              <span id="answerCitation" class="answer-citation">Sources: Funding policy v3.2, Finance notice</span>
+            </div>
+          </div>
+        </figure>
+
+        <p class="mini-heading">Where systems usually fail</p>
+        <div class="failure-list">
+          <div><span>01</span><p><strong>The right passage never arrives.</strong> Improve document cleaning, metadata, embeddings, and query rewriting before blaming the language model.</p></div>
+          <div><span>02</span><p><strong>Too much context dilutes the answer.</strong> More retrieved text can lower precision, increase cost, and bury the strongest evidence.</p></div>
+          <div><span>03</span><p><strong>Versions conflict.</strong> Store dates and document status so old policy does not outrank the current source.</p></div>
+          <div><span>04</span><p><strong>The prompt permits invention.</strong> Require the model to say when evidence is missing and test that behavior explicitly.</p></div>
+        </div>
+      </section>
+
+      <section class="content compact-section">
+        <h2>Build it as a system</h2>
+        <p>
+          A useful evaluation separates retrieval from generation. First ask whether the correct evidence appears in the candidate set. Then test whether reranking moves it upward. Only after those checks should you judge the final answer for faithfulness, completeness, and citation quality.
+        </p>
+
+        <div class="build-steps">
+          <div><span>1</span><p><strong>Prepare.</strong> Clean documents, retain headings and metadata, and split along meaningful boundaries.</p></div>
+          <div><span>2</span><p><strong>Retrieve.</strong> Combine semantic search with keyword or metadata filters when exact terms matter.</p></div>
+          <div><span>3</span><p><strong>Rerank.</strong> Keep a wider candidate set for recall, then select a small evidence set for precision.</p></div>
+          <div><span>4</span><p><strong>Generate.</strong> Give the model explicit evidence rules and return source references with the answer.</p></div>
+          <div><span>5</span><p><strong>Measure.</strong> Track retrieval recall, context precision, answer faithfulness, latency, and cost separately.</p></div>
+        </div>
+
+        <p>
+          RAG is a strong fit for private knowledge bases, frequently changing policies, research collections, manuals, and support archives. It is less useful when the task is primarily creative or when the knowledge already fits cleanly into a stable prompt. The practical mental model is simple: the model is an articulate reader, while retrieval decides which pages reach its desk.
+        </p>
+        <p>
+          The final quality is therefore limited by the weakest handoff in the chain. Better generation cannot recover evidence that was never retrieved, and excellent retrieval cannot help if the prompt allows the answer to ignore it.
+        </p>
+
+        <div class="cta-row">
+          <a href="blog.html" class="ghost-btn">Back to blog</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer>AIzora / retrieval, grounding, and practical LLM systems</footer>
+
+  <script src="article-interactions.js?v=20260716-mathfix2"></script>
+  <script>
+    const embeddingQueries = {
+      funding: {
+        label: 'student stipend',
+        x: 184,
+        y: 106,
+        cluster: 'funding',
+        results: [
+          ['0.94', 'student stipend rules'],
+          ['0.89', 'graduate funding'],
+          ['0.82', 'monthly allowance']
+        ]
+      },
+      retrieval: {
+        label: 'retrieval quality',
+        x: 480,
+        y: 105,
+        cluster: 'retrieval',
+        results: [
+          ['0.96', 'retrieval evaluation'],
+          ['0.91', 'context precision'],
+          ['0.86', 'reranking candidates']
+        ]
+      },
+      vision: {
+        label: 'camera calibration',
+        x: 580,
+        y: 279,
+        cluster: 'vision',
+        results: [
+          ['0.95', 'intrinsic calibration'],
+          ['0.90', 'camera matrix'],
+          ['0.84', 'reprojection error']
+        ]
+      }
+    };
+
+    const queryPoint = document.getElementById('queryPoint');
+    const queryRadius = document.getElementById('queryRadius');
+    const queryLabel = document.getElementById('queryLabel');
+    const queryHint = document.getElementById('queryHint');
+    const similarityResults = document.getElementById('similarityResults');
+
+    function setEmbeddingQuery(key) {
+      const query = embeddingQueries[key];
+      const labelX = query.x > 540 ? query.x - 18 : query.x + 17;
+      const anchor = query.x > 540 ? 'end' : 'start';
+
+      [queryPoint, queryRadius].forEach(element => {
+        element.setAttribute('cx', query.x);
+        element.setAttribute('cy', query.y);
+      });
+
+      queryLabel.setAttribute('x', labelX);
+      queryLabel.setAttribute('y', query.y - 3);
+      queryLabel.setAttribute('text-anchor', anchor);
+      queryLabel.textContent = query.label;
+      queryHint.setAttribute('x', labelX);
+      queryHint.setAttribute('y', query.y + 15);
+      queryHint.setAttribute('text-anchor', anchor);
+
+      document.querySelectorAll('.embedding-cluster').forEach(cluster => {
+        cluster.classList.toggle('is-muted', cluster.dataset.cluster !== query.cluster);
+      });
+
+      similarityResults.innerHTML = query.results
+        .map(result => `<li><strong>${result[0]}</strong> ${result[1]}</li>`)
+        .join('');
+
+      document.querySelectorAll('.query-btn').forEach(button => {
+        button.classList.toggle('active', button.dataset.query === key);
+      });
+    }
+
+    document.querySelectorAll('.query-btn').forEach(button => {
+      button.addEventListener('click', () => setEmbeddingQuery(button.dataset.query));
+    });
+
+    const chunkSlider = document.getElementById('chunkSlider');
+    const chunkGuide = document.getElementById('chunkGuide');
+    const chunkMarker = document.getElementById('chunkMarker');
+    const chunkReadout = document.getElementById('chunkReadout');
+    const chunkAdvice = document.getElementById('chunkAdvice');
+
+    function updateChunkPlot() {
+      const value = Number(chunkSlider.value);
+      const progress = (value - 80) / 820;
+      const x = 60 + progress * 620;
+      const quality = 0.3 + 0.65 * Math.exp(-Math.pow((value - 430) / 260, 2));
+      const y = 240 - quality * 180;
+
+      chunkGuide.setAttribute('x1', x);
+      chunkGuide.setAttribute('x2', x);
+      chunkMarker.setAttribute('cx', x);
+      chunkMarker.setAttribute('cy', y);
+      chunkReadout.textContent = `${value} tokens`;
+
+      if (value < 240) {
+        chunkAdvice.textContent = 'Focused but brittle: definitions and conditions may be split apart.';
+      } else if (value <= 640) {
+        chunkAdvice.textContent = 'Balanced: enough local context without carrying too much unrelated text.';
+      } else {
+        chunkAdvice.textContent = 'Context-rich but noisy: useful details may compete with irrelevant text.';
+      }
+    }
+
+    chunkSlider.addEventListener('input', updateChunkPlot);
+    updateChunkPlot();
+
+    const answerModes = {
+      memory: {
+        text: 'The stipend will probably increase at the beginning of the academic year.',
+        showSources: false
+      },
+      grounded: {
+        text: 'The stipend increase begins in March 2026 and appears in the March payroll cycle.',
+        showSources: true
+      }
+    };
+
+    const sourceStack = document.getElementById('sourceStack');
+    const answerText = document.getElementById('answerText');
+    const answerCitation = document.getElementById('answerCitation');
+
+    document.querySelectorAll('.answer-mode-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const mode = answerModes[button.dataset.answerMode];
+        answerText.textContent = mode.text;
+        sourceStack.classList.toggle('is-hidden', !mode.showSources);
+        answerCitation.classList.toggle('is-hidden', !mode.showSources);
+
+        document.querySelectorAll('.answer-mode-btn').forEach(item => {
+          item.classList.toggle('active', item === button);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

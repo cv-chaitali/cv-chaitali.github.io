@@ -3,215 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AIzora - Paper Summaries</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <meta name="theme-color" content="#f2eadb">
+  <title>AIzora - Paper Memory</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20260716-neural">
 </head>
-<body>
-  <header>
-    <h1>AIzora - Paper Summaries</h1>
-    <p>Research paper summaries and insights</p>
-  </header>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-  </nav>
-  <main>
-    <h2>Paper Summaries</h2>
-    
-    <!-- Search and Sort Controls -->
-    <div class="controls">
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="🔍 Search by title, tag, or topic...">
+<body class="neural-site">
+  <div class="neural-shell">
+    <header class="neural-topbar">
+      <a class="neural-brand" href="index.html" aria-label="AIzora home">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span>AIzora</span>
+      </a>
+      <nav class="neural-nav" aria-label="Primary navigation">
+        <a href="index.html">Mind map</a>
+        <a href="blog.html">Blogs</a>
+        <a href="paper-summary.html" class="active">Paper notes</a>
+        <a href="../index.html">Portfolio</a>
+      </nav>
+      <div class="network-status">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span id="signalCopy">Network awake</span>
       </div>
-      <div class="sort-buttons">
-        <button class="sort-btn active" data-sort="latest">Latest First</button>
-        <button class="sort-btn" data-sort="oldest">Oldest First</button>
-      </div>
-    </div>
-    
-    <div class="card-container" id="papersContainer">
-      <!-- Paper 1: Self-Distillation -->
-      <div class="card" onclick="window.location.href='paper-1.html'">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="paper-1.html">Self-Distillation Bridges Distribution Gap in Language Model Fine-Tuning</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-02-20</span>
-            </div>
+    </header>
+
+    <main>
+      <section class="neural-intro">
+        <div>
+          <span class="neural-kicker">Paper memory / methods worth retaining</span>
+          <h1>The reading memory.</h1>
+        </div>
+        <p>Paper summaries sit beside the concepts that made them memorable, so methods connect back to practical explanations.</p>
+      </section>
+
+      <section class="neural-workspace" aria-label="Interactive map of paper summaries and related blogs">
+        <div class="neural-toolbar">
+          <label class="neural-search">
+            <span>Search cortex</span>
+            <input id="neuralSearch" type="search" placeholder="distillation, SAE, instruction tuning..." autocomplete="off">
+          </label>
+          <div class="network-filters" aria-label="Filter note type">
+            <button type="button" class="active" data-network-filter="All">All</button>
+            <button type="button" data-network-filter="Blog">Blogs</button>
+            <button type="button" data-network-filter="Paper">Papers</button>
           </div>
+          <button class="random-thought" id="randomThought" type="button">Surprise me</button>
         </div>
-        <p class="card-summary">This paper addresses the performance gap in fine-tuned LLMs caused by distribution mismatch between the model and task dataset, proposing a self-distillation approach to bridge this gap.</p>
-        <div class="tags">
-          <span class="tag">Paper</span>
-          <span class="tag">LLM</span>
-          <span class="tag">Fine-tuning</span>
-          <span class="tag">Distillation</span>
-        </div>
-      </div>
 
-      <!-- Paper 2: SelectIT -->
-      <div class="card" onclick="window.location.href='paper-2.html'">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="paper-2.html">SelectIT – Selective Instruction Tuning for Large Language Models via Uncertainty-Aware Self-Reflection</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-03-15</span>
-            </div>
+        <div class="mind-layout">
+          <div class="brain-stage">
+            <canvas id="synapseCanvas" aria-hidden="true"></canvas>
+            <div class="brain-label brain-label--left">Source concepts</div>
+            <div class="brain-label brain-label--right">Paper memory</div>
+            <div class="node-layer" id="nodeLayer"></div>
           </div>
+          <aside class="thought-panel" id="thoughtPanel" aria-live="polite"></aside>
         </div>
-        <p class="card-summary">SelectIT introduces a novel approach to instruction tuning that uses uncertainty-aware self-reflection to selectively choose high-quality training examples for LLMs.</p>
-        <div class="tags">
-          <span class="tag">Paper</span>
-          <span class="tag">LLM</span>
-          <span class="tag">Instruction Tuning</span>
-          <span class="tag">Data Selection</span>
-        </div>
-      </div>
+      </section>
+    </main>
 
-      <!-- Paper 3: E2E SAE -->
-      <div class="card" onclick="window.location.href='paper-3.html'">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="paper-3.html">E2E SAE</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-04-10</span>
-            </div>
-          </div>
-        </div>
-        <p class="card-summary">End-to-end sparse autoencoder approach for learning interpretable representations in neural networks.</p>
-        <div class="tags">
-          <span class="tag">Paper</span>
-          <span class="tag">Interpretability</span>
-          <span class="tag">Autoencoders</span>
-        </div>
-      </div>
-
-      <!-- Paper 4: Deep Image Prior (External) -->
-      <div class="card" onclick="window.open('https://chaitalibh.notion.site/DIP-23af41c398a94c89bfc53a95940a816f', '_blank')">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="https://chaitalibh.notion.site/DIP-23af41c398a94c89bfc53a95940a816f" class="external-link" target="_blank">Deep Image Prior</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-04-19</span>
-            </div>
-          </div>
-        </div>
-        <p class="card-summary">Exploring how CNN architecture itself holds powerful priors for image restoration tasks like super-resolution, denoising, and inpainting - without any training data.</p>
-        <div class="tags">
-          <span class="tag">Paper</span>
-          <span class="tag">Computer Vision</span>
-          <span class="tag">Image Restoration</span>
-          <span class="tag">Deep Learning</span>
-        </div>
-      </div>
-    </div>
-  </main>
-  <footer>
-    <p>© Chaitali & AI gang</p>
-  </footer>
-
-  <script>
-    // Papers data
-    const papers = [
-      {
-        title: 'Self-Distillation Bridges Distribution Gap in Language Model Fine-Tuning',
-        url: 'paper-1.html',
-        date: '2024-02-20',
-        summary: 'This paper addresses the performance gap in fine-tuned LLMs caused by distribution mismatch between the model and task dataset, proposing a self-distillation approach to bridge this gap.',
-        tags: ['Paper', 'LLM', 'Fine-tuning', 'Distillation']
-      },
-      {
-        title: 'SelectIT – Selective Instruction Tuning for Large Language Models via Uncertainty-Aware Self-Reflection',
-        url: 'paper-2.html',
-        date: '2024-03-15',
-        summary: 'SelectIT introduces a novel approach to instruction tuning that uses uncertainty-aware self-reflection to selectively choose high-quality training examples for LLMs.',
-        tags: ['Paper', 'LLM', 'Instruction Tuning', 'Data Selection']
-      },
-      {
-        title: 'E2E SAE',
-        url: 'paper-3.html',
-        date: '2024-04-10',
-        summary: 'End-to-end sparse autoencoder approach for learning interpretable representations in neural networks.',
-        tags: ['Paper', 'Interpretability', 'Autoencoders']
-      },
-      {
-        title: 'Deep Image Prior',
-        url: 'https://chaitalibh.notion.site/DIP-23af41c398a94c89bfc53a95940a816f',
-        date: '2024-04-19',
-        summary: 'Exploring how CNN architecture itself holds powerful priors for image restoration tasks like super-resolution, denoising, and inpainting - without any training data.',
-        tags: ['Paper', 'Computer Vision', 'Image Restoration', 'Deep Learning'],
-        external: true
-      }
-    ];
-
-    let currentPapers = [...papers];
-    let currentSort = 'latest';
-
-    // Render papers
-    function renderPapers(papers) {
-      const container = document.getElementById('papersContainer');
-      if (papers.length === 0) {
-        container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 2rem;">No papers found matching your search.</p>';
-        return;
-      }
-
-      container.innerHTML = papers.map(paper => `
-        <div class="card" onclick="${paper.external ? `window.open('${paper.url}', '_blank')` : `window.location.href='${paper.url}'`}">
-          <div class="card-header">
-            <div>
-              <h3 class="card-title">
-                <a href="${paper.url}" ${paper.external ? 'class="external-link" target="_blank"' : ''}>${paper.title}</a>
-              </h3>
-              <div class="card-meta">
-                <span class="card-date">📅 ${paper.date}</span>
-              </div>
-            </div>
-          </div>
-          <p class="card-summary">${paper.summary}</p>
-          <div class="tags">
-            ${paper.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // Search functionality
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase();
-      currentPapers = papers.filter(paper => 
-        paper.title.toLowerCase().includes(query) ||
-        paper.summary.toLowerCase().includes(query) ||
-        paper.tags.some(tag => tag.toLowerCase().includes(query))
-      );
-      sortPapers(currentSort);
-    });
-
-    // Sort functionality
-    function sortPapers(order) {
-      currentSort = order;
-      currentPapers.sort((a, b) => {
-        const dateA = new Date(a.date);
-        const dateB = new Date(b.date);
-        return order === 'latest' ? dateB - dateA : dateA - dateB;
-      });
-      renderPapers(currentPapers);
-    }
-
-    document.querySelectorAll('.sort-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        sortPapers(btn.dataset.sort);
-      });
-    });
-
-    // Initial render
-    sortPapers('latest');
-  </script>
+    <footer class="neural-footer">
+      <span>AIzora / paper memory</span>
+      <span>Reading notes organized by conceptual signal.</span>
+    </footer>
+  </div>
+  <script src="neural.js?v=20260716"></script>
 </body>
 </html>

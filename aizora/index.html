@@ -3,37 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AIzora - Home</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <meta name="theme-color" content="#f2eadb">
+  <title>AIzora - A Living Map of Ideas</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20260716-neural">
 </head>
-<body>
-  <header>
-    <h1>AIzora</h1>
-    <p>Some papers and some concepts</p>
-  </header>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="paper-summary.html">Paper Summaries</a>
-  </nav>
-  <main>
-    <section id="home">
-      <h2>Home</h2>
-      <p>Hello, I share paper summaries and sometimes some concepts in a form of blog.</p>
-      <p>About me</p>
-      <ul>
-        <li>Occupation: PhD <strong>student</strong></li>
-        <li>Hobby: Cooking, Photography and learning new things.</li>
-      </ul>
-    </section>
-  </main>
-  <footer>
-    <p>© Chaitali & AI gang</p>
-  </footer>
+<body class="neural-site neural-home">
+  <div class="neural-shell">
+    <header class="neural-topbar">
+      <a class="neural-brand" href="index.html" aria-label="AIzora home">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span>AIzora</span>
+      </a>
+      <nav class="neural-nav" aria-label="Primary navigation">
+        <a href="index.html" class="active">Mind map</a>
+        <a href="blog.html">Blogs</a>
+        <a href="paper-summary.html">Paper notes</a>
+        <a href="../index.html">Portfolio</a>
+      </nav>
+      <div class="network-status">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span id="signalCopy">Network awake</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="neural-intro">
+        <div>
+          <span class="neural-kicker">A living map of technical ideas</span>
+          <h1>Inside the working mind.</h1>
+        </div>
+        <p>Every note is a neuron. Touch one and the ideas it shares with blogs and paper summaries fire together.</p>
+      </section>
+
+      <section class="neural-workspace" aria-label="Interactive map of AIzora notes">
+        <div class="neural-toolbar">
+          <label class="neural-search">
+            <span>Search cortex</span>
+            <input id="neuralSearch" type="search" placeholder="LLM, interpretability, data selection..." autocomplete="off">
+          </label>
+          <div class="network-filters" aria-label="Filter note type">
+            <button type="button" class="active" data-network-filter="All">All</button>
+            <button type="button" data-network-filter="Blog">Blogs</button>
+            <button type="button" data-network-filter="Paper">Papers</button>
+          </div>
+          <button class="random-thought" id="randomThought" type="button">Surprise me</button>
+        </div>
+
+        <div class="mind-layout">
+          <div class="brain-stage">
+            <canvas id="synapseCanvas" aria-hidden="true"></canvas>
+            <div class="brain-label brain-label--left">Systems &amp; training</div>
+            <div class="brain-label brain-label--right">Meaning &amp; interpretation</div>
+            <div class="node-layer" id="nodeLayer"></div>
+          </div>
+          <aside class="thought-panel" id="thoughtPanel" aria-live="polite"></aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="neural-footer">
+      <span>AIzora / research notes</span>
+      <span>Ideas are indexed by what they share.</span>
+    </footer>
+  </div>
+  <script src="neural.js?v=20260716"></script>
 </body>
 </html>

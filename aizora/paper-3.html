@@ -1,209 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Identifying Functionally Important Features with End-to-End Sparse Dictionary Learning</title>
-
-  <!-- Highlight.js for code blocks -->
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css"/>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-  <!-- MathJax for equations -->
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async
-          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-
-  <style>
-    body {
-      font-family: "Courier New", Courier, monospace;
-      line-height: 1.6;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    header,
-    nav {
-      width: 100%;
-      text-align: center;
-      background: #f8f8f8;
-    }
-
-    header {
-      padding: 1rem;
-    }
-
-    nav {
-      padding: 0.5rem;
-      background: #eee;
-    }
-
-    nav a {
-      margin: 0 15px;
-      text-decoration: none;
-      color: #333;
-    }
-
-    nav a:hover {
-      text-decoration: underline;
-    }
-
-    .content {
-      max-width: 800px;
-      margin: 20px auto;
-      padding: 20px;
-      text-align: left;   /* ← left-align main text */
-    }
-
-    /* keep code/pre left-aligned */
-    .content code,
-    .content pre,
-    .content table {
-      text-align: left;
-    }
-
-    /* custom underline for links */
-    .content a {
-      color: #6390d4;
-      text-decoration: none;
-      border-bottom: 1px dashed #6390d4;
-      padding-bottom: 2px;
-      transition: border-color .2s ease;
-    }
-    .content a:hover {
-      border-bottom-style: solid;
-      border-bottom-color: #068b80;
-    }
-
-    /* hide sections you're not using */
-    .blog-section,
-    .blog-post,
-    .paper-summary-section {
-      display: none;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2eadb">
+  <title>AIzora - End-to-End Sparse Dictionary Learning</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css?v=20260716-katex">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="katex-init.js?v=20260716"></script>
 </head>
-<body>
-  <header>
-    <h1>Identifying Functionally Important Features with End-to-End Sparse Dictionary Learning</h1>
+<body class="article-page paper-article enhanced-article">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <header class="compact-header article-masthead">
+    <span class="eyebrow">Paper note / 03</span>
+    <h1>Functionally Important Features with End-to-End Sparse Dictionary Learning</h1>
+    <p>Training sparse autoencoders to preserve model behavior, not only local activation reconstruction.</p>
+    <div class="article-meta-line">
+      <span>9 min read</span>
+      <span>Interpretability</span>
+      <span>Interactive SAE objective lab</span>
+    </div>
   </header>
-
   <nav>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Back to Blog</a>
-    <a href="paper-summary.html">Paper Summaries</a>
+    <a href="paper-summary.html" class="active">Paper library</a>
+    <a href="index.html">Mind map</a>
+    <a href="blog.html">Blogs</a>
+    <a href="../index.html">Portfolio</a>
   </nav>
 
-  <main class="content">
-    <h2>E2E SAE</h2>
+  <main class="content article-content">
+    <h2>Reconstruction is not the same as function</h2>
     <p>
-      Previous works on Sparse Autoencoder have shown its amazing interpretability of neural networks,
-      but current SAEs focus on minimizing the Mean Squared Reconstruction Error (MSRE), which assumes
-      activations are tied directly to performance. For large models, however, many features are
-      redundant or indirectly related, so MSRE ends up optimizing irrelevant features.
+      Sparse autoencoders are often trained to reconstruct a model’s internal activation while using as few latent features as possible.
+      Low reconstruction error, however, treats every activation direction as equally important. Large networks contain redundancy:
+      some reconstruction mistakes barely affect the final prediction, while small errors in functionally important directions can
+      change behavior substantially.
     </p>
+    <div class="article-takeaway">
+      <strong>Paper question</strong>
+      Can the SAE be trained through the remaining network so that its sparse features preserve the original output distribution?
+    </div>
+
+    <section class="concept-lab" data-sae-lab>
+      <div class="lab-heading">
+        <span>Interactive figure 01</span>
+        <h3>Trade reconstruction for functional fidelity</h3>
+        <p>Switch objectives and increase sparsity to see which features survive.</p>
+      </div>
+      <div class="lab-segments" aria-label="Sparse autoencoder objective">
+        <button type="button" data-sae-method="local">Local SAE</button>
+        <button type="button" data-sae-method="e2e" class="active">E2E SAE</button>
+        <button type="button" data-sae-method="downstream">E2E + downstream</button>
+      </div>
+      <div class="lab-grid">
+        <div class="lab-canvas">
+          <div class="sae-network">
+            <div>
+              <span class="sae-flow-arrow">activation</span>
+              <div class="sae-layer">
+                <i style="width:86%"></i><i style="width:52%"></i><i style="width:95%"></i><i style="width:64%"></i>
+              </div>
+            </div>
+            <div>
+              <span class="sae-flow-arrow">encode → sparse dictionary → decode</span>
+              <div class="sae-feature-bank">
+                <i class="sae-feature"></i><i class="sae-feature"></i><i class="sae-feature"></i>
+                <i class="sae-feature"></i><i class="sae-feature"></i><i class="sae-feature"></i>
+                <i class="sae-feature"></i><i class="sae-feature"></i><i class="sae-feature"></i>
+              </div>
+            </div>
+            <div>
+              <span class="sae-flow-arrow">output</span>
+              <div class="sae-layer sae-output">
+                <i style="width:78%"></i><i style="width:38%"></i><i style="width:91%"></i><i style="width:59%"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="lab-inspector">
+          <label class="lab-range">
+            Sparsity pressure: <strong data-sparsity-value>6</strong>
+            <input type="range" min="1" max="9" value="6" step="1" data-sae-sparsity>
+          </label>
+          <div class="lab-metrics">
+            <div class="lab-metric"><span>Output fidelity</span><strong data-sae-fidelity></strong></div>
+            <div class="lab-metric"><span>Reconstruction</span><strong data-sae-reconstruction></strong></div>
+            <div class="lab-metric"><span>Active features</span><strong data-sae-features></strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <h2>Transformer and SAE formulation</h2>
+    <p>Let \(a^{(\ell)}(x)\) be the activation after transformer layer \(\ell\), and let \(y\) be the output distribution:</p>
+    <div class="equation-block">
+      \[
+        a^{(0)}(x)=x,\qquad
+        a^{(\ell)}(x)=f^{(\ell)}\!\left(a^{(\ell-1)}(x)\right),
+        \qquad
+        y=\operatorname{softmax}
+        \left(f^{(L)}(a^{(L-1)}(x))\right).
+      \]
+    </div>
+    <p>The SAE encodes the chosen activation into sparse features \(z\), then decodes it:</p>
+    <div class="equation-block">
+      \[
+        z=\operatorname{ReLU}\!\left(W_ea^{(\ell)}(x)+b_e\right),
+        \qquad
+        \widehat a^{(\ell)}(x)=D^\top z+b_d .
+      \]
+    </div>
+
+    <h2>Objective 1: local reconstruction</h2>
     <p>
-      The key question: <strong>How can we select functionally important features—the ones truly
-      responsible for the network's behavior?</strong>
+      The standard objective balances activation reconstruction with an \(L_1\) sparsity penalty:
     </p>
+    <div class="equation-block">
+      \[
+        \mathcal L_{\mathrm{local}}
+        =
+        \left\|a^{(\ell)}(x)-\widehat a^{(\ell)}(x)\right\|_2^2
+        \lambda\|z\|_1 .
+      \]
+    </div>
     <p>
-      To answer this, the authors propose training methods that still use a sparsity penalty on the
-      activations but replace pure reconstruction error with a KL‐divergence between the original
-      logits and the logits obtained when passing SAE‐reconstructed activations back through the
-      network.
+      This produces a faithful local reconstruction, but it can spend dictionary capacity on high-variance directions that do not
+      influence the model’s output.
     </p>
 
-    <h2>🗒️ Contribution &amp; Findings</h2>
-    <ul>
-      <li>Introduces a novel training objective minimizing KL divergence between original model
-        outputs and SAE‐reconstructed outputs.</li>
-      <li>Ensures learned features are tied directly to the model's functional behavior.</li>
-      <li>Shows E2E SAEs explain more network performance with fewer total and per‐sample features.</li>
-      <li>Bridges the gap between interpretability and performance explanation in neural networks.</li>
-    </ul>
-
-    <h2>Formulations</h2>
-
-    <h3>☁ Transformer Part</h3>
-    <p>Considering a decoder‐only Transformer (e.g. GPT2):</p>
-    <div style="text-align:center; font-size:1.2em; margin:1em 0;">
+    <h2>Objective 2: end-to-end behavioral preservation</h2>
+    <p>
+      The reconstructed activation is inserted back into the transformer and propagated through the remaining layers:
+    </p>
+    <div class="equation-block">
       \[
-        a^{(0)}(x) = x,
-        \quad
-        a^{(l)}(x) = f^{(l)}\bigl(a^{(l-1)}(x)\bigr)\ \text{for}\ l=1,\dots,L-1,
-        \quad
-        y = \mathrm{softmax}\bigl(f^{(L)}(a^{(L-1)}(x))\bigr).
+        \widehat a^{(k)}(x)
+        =
+        f^{(k)}\!\left(\widehat a^{(k-1)}(x)\right)
+        \quad (k=\ell+1,\dots,L-1),
+        \qquad
+        \widehat y
+        =
+        \operatorname{softmax}
+        \left(f^{(L)}(\widehat a^{(L-1)}(x))\right).
+      \]
+    </div>
+    <p>The end-to-end objective directly preserves the output distribution:</p>
+    <div class="equation-block">
+      \[
+        \mathcal L_{\mathrm{e2e}}
+        =
+        D_{\mathrm{KL}}\!\left(y\,\|\,\widehat y\right)
+        +
+        \lambda\|z\|_1 .
       \]
     </div>
 
-    <h3>☁ Encoder &amp; SAE Part</h3>
-    <p>After extracting each layer's activation:</p>
-    <div style="text-align:center; font-size:1.2em; margin:1em 0;">
+    <h2>Objective 3: preserve downstream activations too</h2>
+    <p>
+      A hybrid objective adds reconstruction penalties at later layers, combining behavioral fidelity with control over internal drift:
+    </p>
+    <div class="equation-block">
       \[
-        \mathrm{Enc}\bigl(a^{(l)}(x)\bigr)
-          = \mathrm{ReLU}\bigl(W_e\,a^{(l)}(x) + b_e\bigr),
-        \quad
-        \mathrm{SAE}\bigl(a^{(l)}(x)\bigr)
-          = D^\top\,\mathrm{Enc}\bigl(a^{(l)}(x)\bigr) + b_d.
+        \mathcal L_{\mathrm{e2e+downstream}}
+        =
+        D_{\mathrm{KL}}\!\left(y\,\|\,\widehat y\right)
+        +\lambda\|z\|_1
+        \frac{\beta_\ell}{L-\ell}
+        \sum_{k=\ell+1}^{L-1}
+        \left\|\widehat a^{(k)}(x)-a^{(k)}(x)\right\|_2^2 .
       \]
     </div>
-
-    <h2>Training</h2>
-
-    <h3>☁ Method 1: Baseline with \(L_{\mathrm{local}}\)</h3>
-    <p>Train SAE<sub>local</sub> by minimizing:</p>
-    <div style="text-align:center; font-size:1.2em; margin:1em 0;">
-      \[
-        L_{\mathrm{local}}
-        = L_{\mathrm{reconstruction}} + \phi\,L_{\mathrm{sparsity}}
-        = \|a^{(l)}(x) - \mathrm{SAE}_{\mathrm{local}}(a^{(l)}(x))\|_2^2
-          + \phi\,\|\mathrm{Enc}(a^{(l)}(x))\|_1.
-      \]
-    </div>
-
-    <h3>☁ Method 2: E2E SAE with \(L_{\mathrm{e2e}}\)</h3>
-    <p>Feed reconstructed activation through the remaining layers and compare logits:</p>
-    <div style="text-align:center; font-size:1.2em; margin:1em 0;">
-      \[
-        \begin{aligned}
-        \hat a^{(l)}(x) &= \mathrm{SAE}_{\mathrm{e2e}}(a^{(l)}(x)),\\
-        \hat a^{(k)}(x) &= f^{(k)}\bigl(\hat a^{(l)}(x)\bigr)\quad (k = l,\dots,L-1),\\
-        \hat y &= \mathrm{softmax}\bigl(f^{(L)}(\hat a^{(L-1)}(x))\bigr).
-        \end{aligned}
-      \]
-    </div>
-    <p>Then minimize KL divergence \(D_{\mathrm{KL}}(y\|\hat y)\).</p>
-
-    <h3>☁ Method 3: E2E SAE with \(L_{\mathrm{e2e+downstream}}\)</h3>
-    <p>Adds a downstream reconstruction penalty on all later layers:</p>
-    <div style="text-align:center; font-size:1.2em; margin:1em 0;">
-      \[
-        L_{\mathrm{e2e+downstream}}
-          = L_{\mathrm{KL}} + \phi\,\|\mathrm{Enc}(a^{(l)}(x))\|_1
-          + \frac{\beta_l}{L - l}\sum_{k=l+1}^{L-1}
-            \bigl\|\hat a^{(k)}(x) - a^{(k)}(x)\bigr\|_2^2.
-      \]
-    </div>
-
 
     <h2>Findings</h2>
-    <p><strong>Finding 1:</strong> E2E and E2E+downstream require far fewer features to achieve comparable cross‐entropy loss (Pareto efficiency).</p>
-    <p><strong>Finding 2:</strong> In later layers, E2E+downstream converges to a similar trade‐off as local SAE but with higher efficiency—highlighting the interpretability‐accuracy balance.</p>
-    <p><strong>Finding 3:</strong> Cosine‐similarity analysis shows bimodal clustering for E2E+downstream, indicating it captures both functional and dataset‐specific variability.</p>
+    <ul>
+      <li>E2E objectives preserve model performance with fewer active features at comparable sparsity.</li>
+      <li>Features are selected for their effect on downstream behavior rather than activation magnitude alone.</li>
+      <li>The downstream reconstruction term gives a middle ground between local fidelity and purely output-level fidelity.</li>
+      <li>The best objective depends on whether the goal is mechanistic interpretation, activation reconstruction, or behavior preservation.</li>
+    </ul>
+    <div class="article-takeaway">
+      <strong>Interpretation</strong>
+      An interpretable feature dictionary should be judged against the behavior it claims to explain. Reconstruction error is useful,
+      but it is not a complete proxy for functional importance.
+    </div>
 
     <div class="cta">
       Reference:
-      <a href="https://arxiv.org/abs/2405.12241" target="_blank">
-        Braun, Dan, et al. "Identifying Functionally Important Features with End-to-End Sparse Dictionary Learning." arXiv:2405.12241 (2024).
+      <a href="https://arxiv.org/abs/2405.12241">
+        Braun et al., “Identifying Functionally Important Features with End-to-End Sparse Dictionary Learning,” arXiv:2405.12241.
       </a>
     </div>
   </main>
-  <footer style="text-align: center; padding: 20px 0;">
-    <p>© Chaitali & AI gang</p>
-  </footer>
+  <footer><p>AIzora / sparse autoencoders and functional interpretability</p></footer>
+  <script src="article-interactions.js?v=20260716-katex"></script>
 </body>
 </html>

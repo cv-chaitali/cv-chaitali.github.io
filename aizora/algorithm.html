@@ -3,123 +3,218 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2eadb">
   <title>AIzora - Subset Selection Methods</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css?v=20260716-katex">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="katex-init.js?v=20260716"></script>
 </head>
-<body>
-  <header>
+<body class="article-page blog-article enhanced-article">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <header class="compact-header article-masthead">
+    <span class="eyebrow">Technical note / data selection</span>
     <h1>Subset Selection Methods</h1>
+    <p>How to keep a small, useful training set when the full embedding collection is too expensive to use.</p>
+    <div class="article-meta-line">
+      <span>12 min read</span>
+      <span>Optimization</span>
+      <span>Interactive embedding lab</span>
+    </div>
   </header>
   <nav>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Back to Blog</a>
-    <a href="paper-summary.html">Paper Summaries</a>
+    <a href="index.html">Mind map</a>
+    <a href="blog.html" class="active">Blog library</a>
+    <a href="paper-summary.html">Paper notes</a>
+    <a href="../index.html">Portfolio</a>
   </nav>
-  <main style="max-width: 800px; margin: 0 auto;">
-    <h2>Subset Selection from Pretrained Embeddings</h2>
-    <p><strong>Note:</strong> If you think I should correct something, let me know 😊.</p>
-    <p>This blog includes:</p>
-    <ol>
-      <li><a href="#intro">Introduction</a></li>
-      <li><a href="#craig">CRAIG Method</a></li>
-      <li><a href="#pbc">Probabilistic Bilevel Coreset (PBC)</a></li>
-      <li><a href="#stochastic-greedy">Stochastic Greedy Selection</a></li>
-      <li><a href="#comparison">Comparison Table</a></li>
-      <li><a href="#code">Subset Selection Code</a></li>
-    </ol>
 
-    <h3 id="intro">Introduction</h3>
-    <p>Subset selection methods aim to select a small yet representative subset of a dataset, especially useful when training on large-scale embeddings. These techniques allow us to retain the model's performance while reducing compute and memory costs.</p>
-
-    <h3 id="craig">CRAIG Method</h3>
-    <p>CRAIG selects points with high influence on the objective defined by the trace of the kernel matrix: \( \text{Tr}(G_S^T G_S) \). This simplifies to choosing points with the highest L2 norm in the embedding space:</p>
+  <main class="content article-content">
+    <h2>Why select a subset?</h2>
     <p>
-      \[
-      \text{Select } S \subseteq D,\ \text{such that } \sum_{x_i \in S} \|G_i\|^2 \text{ is maximized}
-      \]
+      Modern datasets are often much larger than the compute budget available for training, fine-tuning, or repeated experiments.
+      Subset selection compresses the dataset into a smaller collection that preserves the signals the model needs: influential
+      examples, broad coverage, difficult cases, or examples that improve validation performance.
     </p>
-    <pre><code class="language-python">norms_sq = torch.sum(embeddings**2, dim=1)
+    <div class="article-takeaway">
+      <strong>Mental model</strong>
+      Selection is not ordinary filtering. A useful subset should carry the geometry and learning signal of the larger dataset,
+      not merely contain the individually highest-scoring examples.
+    </div>
+
+    <section class="concept-lab" data-selection-lab>
+      <div class="lab-heading">
+        <span>Interactive figure 01</span>
+        <h3>Select four points from an embedding space</h3>
+        <p>Switch methods to see how the objective changes which samples become important.</p>
+      </div>
+      <div class="lab-segments" aria-label="Subset selection method">
+        <button type="button" data-selection-method="craig">CRAIG</button>
+        <button type="button" data-selection-method="pbc">PBC</button>
+        <button type="button" data-selection-method="greedy" class="active">Stochastic greedy</button>
+      </div>
+      <div class="lab-grid">
+        <div class="lab-canvas">
+          <svg viewBox="0 0 500 300" role="img" aria-label="Embedding clusters with selected samples">
+            <ellipse class="selection-cloud" cx="140" cy="90" rx="92" ry="60"></ellipse>
+            <ellipse class="selection-cloud" cx="325" cy="82" rx="105" ry="55"></ellipse>
+            <ellipse class="selection-cloud" cx="170" cy="224" rx="105" ry="60"></ellipse>
+            <ellipse class="selection-cloud" cx="378" cy="218" rx="100" ry="58"></ellipse>
+            <path d="M140 150 C205 170 250 160 315 138" fill="none" stroke="rgba(48,45,39,.12)" stroke-dasharray="3 7"></path>
+            <path d="M250 110 C280 145 290 175 310 205" fill="none" stroke="rgba(48,45,39,.12)" stroke-dasharray="3 7"></path>
+            <g data-selection-points></g>
+          </svg>
+        </div>
+        <aside class="lab-inspector">
+          <h4 data-selection-name></h4>
+          <p data-selection-copy></p>
+          <div class="lab-metrics">
+            <div class="lab-metric">
+              <span>Coverage</span>
+              <strong class="meter-value" data-selection-coverage></strong>
+            </div>
+            <div class="lab-metric">
+              <span>Diversity</span>
+              <strong class="meter-value" data-selection-diversity></strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <h2>CRAIG: preserve the training gradient</h2>
+    <p>
+      CRAIG treats selection as a way to approximate the full-data gradient with a weighted subset. In a simplified embedding
+      demonstration, points with large gradient norms appear influential and are selected first.
+    </p>
+    <div class="equation-block">
+      \[
+        S^\star
+        = \arg\min_{S:\,|S|\le k}
+        \left\|
+          \sum_{i\in D}\nabla_\theta \ell_i(\theta)
+          -
+          \sum_{j\in S}\gamma_j\nabla_\theta \ell_j(\theta)
+        \right\|_2 .
+      \]
+    </div>
+    <p>
+      The weights \(\gamma_j\) allow one selected example to represent nearby examples with similar gradients. A simple proxy ranks
+      embeddings or gradients by squared norm:
+    </p>
+    <pre><code class="language-python">norms_sq = torch.sum(embeddings ** 2, dim=1)
 selected_indices = torch.topk(norms_sq, k=subset_size).indices</code></pre>
-
-    <h3 id="pbc">Probabilistic Bilevel Coreset (PBC)</h3>
-    <p>PBC frames subset selection as a bilevel optimization problem. It selects a probability vector \( p \in \Delta_k \) such that training on a weighted dataset gives best performance on a held-out set:</p>
     <p>
-      \[
-      \min_{p \in \Delta_k} L_{val}(\theta^*(p)),\ \text{where } \theta^*(p) = \arg\min_\theta \sum_i p_i \ell(\theta; x_i)
-      \]
+      This proxy is fast, but it is not the full CRAIG objective. It can over-select one dense or high-magnitude region because
+      individual influence does not guarantee global coverage.
     </p>
-    <p>Due to its complexity, this method is often approximated. In our implementation, a random sampling placeholder is used for practical purposes.</p>
-    <pre><code class="language-python">selected_indices = np.random.choice(embeddings.shape[0], size=subset_size)</code></pre>
 
-    <h3 id="stochastic-greedy">Stochastic Greedy Selection</h3>
-    <p>This method iteratively builds the subset by sampling a candidate pool \( R_t \) and selecting the best candidate based on a marginal gain criterion. It supports two objective types:</p>
-    <ul>
-      <li><strong>Facility Location:</strong> Maximize similarity coverage over the dataset.</li>
-      <li><strong>Sum of Squared Norms:</strong> Similar to CRAIG, but with greedy sampling.</li>
-    </ul>
-    <p>Gain for Facility Location is given by:</p>
+    <h2>PBC: optimize through training</h2>
     <p>
-      \[
-      \text{Gain}(x) = \sum_{j \in D} \max(0, \text{sim}(x, j) - \max_{s \in S} \text{sim}(s, j))
-      \]
+      A probabilistic bilevel coreset assigns selection probabilities \(p_i\) to training examples. The inner problem trains model
+      parameters using those weights; the outer problem adjusts the weights to minimize held-out validation loss.
     </p>
-    <p>It is efficient and empirically effective for large-scale selections.</p>
+    <div class="equation-block">
+      \[
+        \min_{p\in\Delta}
+        L_{\mathrm{val}}\!\left(\theta^\star(p)\right),
+        \qquad
+        \theta^\star(p)
+        =
+        \arg\min_{\theta}
+        \sum_{i=1}^{n} p_i\,\ell(\theta;x_i).
+      \]
+    </div>
+    <p class="equation-note">
+      \(\Delta\) is the probability simplex. In practice, the discrete subset budget is enforced through sampling,
+      sparsity, or a relaxed top-\(k\) construction.
+    </p>
+    <p>
+      PBC can align selection directly with downstream performance, but differentiating through the inner training loop is expensive.
+      Approximations commonly use truncated optimization, implicit gradients, or learned influence scores.
+    </p>
 
-    <h3 id="comparison">Comparison Table</h3>
+    <h2>Stochastic greedy: cover what is still missing</h2>
+    <p>
+      Greedy submodular selection builds the subset one example at a time. For facility location, a candidate is useful when it
+      becomes the closest selected representative for many still-uncovered examples.
+    </p>
+    <div class="equation-block">
+      \[
+        F(S)=\sum_{j\in D}\max_{s\in S}\operatorname{sim}(x_j,x_s),
+        \qquad
+        \Delta(x\mid S)=F(S\cup\{x\})-F(S).
+      \]
+    </div>
+    <p>
+      Stochastic greedy evaluates a random candidate pool at each step instead of every remaining example. This preserves much of the
+      coverage behavior while scaling better to large collections.
+    </p>
+
+    <h2>Choosing the method</h2>
     <table>
       <thead>
         <tr>
           <th>Method</th>
-          <th>Objective</th>
-          <th>Optimizes</th>
-          <th>Complexity</th>
-          <th>Strength</th>
+          <th>Main signal</th>
+          <th>Best when</th>
+          <th>Main risk</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>CRAIG</td>
-          <td>\( \text{Tr}(G^T G) \)</td>
-          <td>L2 Norm</td>
-          <td>\( O(n \log k) \)</td>
-          <td>Fast & simple</td>
+          <td>Gradient approximation</td>
+          <td>You need a fast training-signal proxy</td>
+          <td>Influential points may be redundant</td>
         </tr>
         <tr>
           <td>PBC</td>
-          <td>Bilevel Optimization</td>
-          <td>Expected Validation Loss</td>
-          <td>\( O(nm) + \text{training loop} \)</td>
-          <td>Theoretically optimal</td>
+          <td>Validation loss</td>
+          <td>You can afford bilevel optimization</td>
+          <td>High compute and approximation error</td>
         </tr>
         <tr>
-          <td>Stochastic Greedy</td>
-          <td>Greedy Marginal Gain</td>
-          <td>Similarity / Norm Gain</td>
-          <td>\( O(kR) \)</td>
-          <td>Balanced & scalable</td>
+          <td>Stochastic greedy</td>
+          <td>Marginal coverage</td>
+          <td>Diversity and scalability matter</td>
+          <td>Quality depends on the similarity metric</td>
         </tr>
       </tbody>
     </table>
 
-    <h3 id="code">Subset Selection Code</h3>
-    <p>The full pipeline loads embeddings, selects indices using the chosen method, loads the dataset, and saves the selected data subset to a JSON file.</p>
-    <pre><code class="language-python">parser.add_argument("--method", choices=["craig", "pbc", "stochastic_greedy"])
-if args.method == "craig":
-    select_subset_craig(...)
-elif args.method == "pbc":
-    select_subset_pbc(...)
-elif args.method == "stochastic_greedy":
-    select_subset_stochastic_greedy(...)</code></pre>
+    <h2>A practical pipeline</h2>
+    <p>
+      Start by computing normalized embeddings and removing exact duplicates. Select on the same representation that matches your
+      downstream notion of similarity, then compare the subset against random sampling at equal budget.
+    </p>
+    <pre><code class="language-python">embeddings = normalize(encoder(dataset))
 
-    <p><strong>For results you can refer to the <a href="https://github.com/cv-chaitali/AlgoData.git">https://github.com/cv-chaitali/AlgoData.git</a></strong></p>
+if method == "craig":
+    indices = select_by_gradient_proxy(embeddings, budget)
+elif method == "pbc":
+    indices = optimize_validation_weighted_subset(embeddings, budget)
+else:
+    indices = stochastic_facility_location(embeddings, budget)
+
+selected_dataset = dataset.select(indices)</code></pre>
+    <div class="article-takeaway">
+      <strong>Evaluation rule</strong>
+      Report performance across several budgets and random seeds. A selection method is useful only when it consistently beats a
+      strong random baseline at the same training cost.
+    </div>
+
+    <div class="cta">
+      Implementation reference:
+      <a href="https://github.com/cv-chaitali/AlgoData">cv-chaitali/AlgoData</a>
+    </div>
   </main>
-  <footer style="text-align: center; padding: 20px 0;">
-    <p>© Chaitali & AI gang</p>
-  </footer>
+  <footer><p>AIzora / data selection and efficient training</p></footer>
+  <script src="article-interactions.js?v=20260716-katex"></script>
 </body>
 </html>

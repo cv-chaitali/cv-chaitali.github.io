@@ -3,141 +3,193 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AIzora - Paper 1 Summary</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async
-          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <meta name="theme-color" content="#f2eadb">
+  <title>AIzora - SelectIT Paper Summary</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css?v=20260716-katex">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="katex-init.js?v=20260716"></script>
 </head>
-<body>
-  <header>
-    <h1>
-      Paper 2: SelectIT – Selective Instruction Tuning for Large Language Models
-      via Uncertainty-Aware Self-Reflection
-    </h1>
+<body class="article-page paper-article enhanced-article">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <header class="compact-header article-masthead">
+    <span class="eyebrow">Paper note / 02</span>
+    <h1>SelectIT: Selective Instruction Tuning</h1>
+    <p>Ranking instruction-response pairs with the language model’s own uncertainty, from token scores to a multi-model consensus.</p>
+    <div class="article-meta-line">
+      <span>9 min read</span>
+      <span>Instruction tuning</span>
+      <span>Interactive score cascade</span>
+    </div>
   </header>
-
   <nav>
-    <a href="paper-summary.html">Back to Paper Summaries</a>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
+    <a href="paper-summary.html" class="active">Paper library</a>
+    <a href="index.html">Mind map</a>
+    <a href="blog.html">Blogs</a>
+    <a href="../index.html">Portfolio</a>
   </nav>
 
-  <main style="max-width: 800px; margin: 0 auto;">
-    <h2>Paper Summary</h2>
-    <p><strong>Note:</strong> Images and equations are from the original paper. But I did redraw them for ppt animation effects</p>
-
-    <h3>Paper Reference</h3>
-    <pre><code class="language-python">
-      @misc{liu2025selectitselectiveinstructiontuning,
-        title={SelectIT: Selective Instruction Tuning for LLMs via Uncertainty-Aware Self-Reflection}, 
-        author={Liangxin Liu and Xuebo Liu and Derek F. Wong and Dongfang Li and Ziyi Wang and Baotian Hu and Min Zhang},
-        year={2025},
-        eprint={2402.16705},
-        archivePrefix={arXiv},
-        primaryClass={cs.CL},
-        url={https://arxiv.org/abs/2402.16705}, 
-  }
-    </code></pre>
-
-    <h3>Abstract</h3>
+  <main class="content article-content">
+    <h2>Select less, tune better</h2>
     <p>
-      This paper proposes <strong>SelectIT</strong>, a framework that ranks and
-      selects the top 20% of instruction–response pairs by leveraging the base
-      LLM’s own uncertainty signals—no external evaluators or retraining needed.
-      Experiments on LLaMA-2-13B show consistent gains over vanilla Alpaca tuning
-      across reasoning, coding, and multilingual benchmarks.
+      Instruction-tuning datasets contain redundant, trivial, ambiguous, and noisy examples. SelectIT asks the base language model to
+      score each instruction-response pair, then uses uncertainty at three levels to avoid trusting a single brittle score.
     </p>
+    <div class="article-takeaway">
+      <strong>Central idea</strong>
+      A high rating matters only when the model is confident in that rating, the score is stable across prompt phrasings, and multiple
+      evaluator models agree.
+    </div>
 
-    <h3>This Summary Includes</h3>
-    <ol>
-      <li><a href="#how">How they solved it</a></li>
-      <li><a href="#results">Key results</a></li>
-    </ol>
+    <section class="concept-lab" data-selectit-lab>
+      <div class="lab-heading">
+        <span>Interactive figure 01</span>
+        <h3>Build a SelectIT quality score</h3>
+        <p>Adjust the rating-token evidence and prompt variance to see how confidence propagates through the cascade.</p>
+      </div>
+      <div class="selectit-grid">
+        <div>
+          <h4>Rating-token evidence</h4>
+          <div class="probability-editor">
+            <label class="probability-row">
+              <span>1</span>
+              <input type="range" min="1" max="100" value="7" data-score-probability>
+              <i class="probability-bar" data-probability-bar><span></span></i>
+            </label>
+            <label class="probability-row">
+              <span>2</span>
+              <input type="range" min="1" max="100" value="11" data-score-probability>
+              <i class="probability-bar" data-probability-bar><span></span></i>
+            </label>
+            <label class="probability-row">
+              <span>3</span>
+              <input type="range" min="1" max="100" value="19" data-score-probability>
+              <i class="probability-bar" data-probability-bar><span></span></i>
+            </label>
+            <label class="probability-row">
+              <span>4</span>
+              <input type="range" min="1" max="100" value="72" data-score-probability>
+              <i class="probability-bar" data-probability-bar><span></span></i>
+            </label>
+            <label class="probability-row">
+              <span>5</span>
+              <input type="range" min="1" max="100" value="35" data-score-probability>
+              <i class="probability-bar" data-probability-bar><span></span></i>
+            </label>
+          </div>
+          <label class="lab-range">
+            Prompt-to-prompt variance: <strong data-variance-value>0.25</strong>
+            <input type="range" min="0" max="1.5" value="0.25" step="0.05" data-score-variance>
+          </label>
+        </div>
+        <aside>
+          <div class="score-cascade">
+            <div class="score-stage"><span>Token score</span><strong data-token-score></strong></div>
+            <div class="score-stage"><span>Sentence score</span><strong data-sentence-score></strong></div>
+            <div class="score-stage"><span>Model score</span><strong data-model-score></strong></div>
+          </div>
+          <div class="quality-orbit"><span>quality</span></div>
+        </aside>
+      </div>
+    </section>
 
-    <h3 id="how">How they solved it</h3>
-    <p>A three-stage self-reflection pipeline selects the highest-quality examples:</p>
-
-    <h4>1. Token-Level Reflection</h4>
+    <h2>Stage 1: token-level self-reflection</h2>
+    <p>
+      The evaluator is prompted to output a discrete quality score from \(1\) to \(K\). Instead of using only the most likely score
+      token, SelectIT also measures how strongly that token is separated from the alternatives.
+    </p>
+    <div class="equation-block">
+      \[
+        P'_k=\frac{P_k}{\sum_{j=1}^{K}P_j},
+        \qquad
+        S^{\mathrm{base}}
+        =\arg\max_{k\in\{1,\dots,K\}} P'_k .
+      \]
+    </div>
+    <div class="equation-block">
+      \[
+        S^{\mathrm{token}}
+        =
+        S^{\mathrm{base}}
+        \cdot
+        \frac{1}{K-1}
+        \sum_{\substack{i=1\\i\ne S^{\mathrm{base}}}}^{K}
+        \left|P'_i-P'_{S^{\mathrm{base}}}\right|.
+      \]
+    </div>
+    <p>
+      If scores 4 and 5 have almost equal probability, the base score is unstable and receives a smaller confidence multiplier.
+      A clearly dominant score receives more weight.
+    </p>
     <figure>
-      <img src="figures/1.gif" alt="Token-Level Reflection Process" style="max-width: 100%; height: auto;">
-      <figcaption>Figure: Token-Level Reflection Process</figcaption>
+      <img src="figures/1.gif" alt="Token-level SelectIT reflection process">
+      <figcaption>Token-level scoring uses both the chosen rating and the separation between rating-token probabilities.</figcaption>
     </figure>
-    <p>Pick the most probable score token:</p>
-    <p class="math">
-      \( 
-        S^{\mathrm{base}} = \arg\max_{k\in\{1,\dots,K\}} P'_k,
-        \quad
-        P'_k = \frac{P_k}{\sum_{j=1}^K P_j}
-      \)
-      <em>Isn’t \(S^{\mathrm{base}}\) enough?</em>
-    </p>
-    <p>
-      Since probabilities can be very close, we multiply by an uncertainty term:
-    </p>
-    <p class="math">
-      \(
-        S_{\mathrm{token}}
-        = S^{\mathrm{base}}
-        \times
-        \underbrace{
-          \frac{1}{K-1}\sum_{i=1}^K |P'_i - P'_{S^{\mathrm{base}}}|
-        }_{\text{Uncertainty}}
-      \)
-    </p>
 
-    <h4>2. Sentence-Level Reflection</h4>
-    <figure>
-      <img src="figures/2.gif" alt="sentence model -Level Reflection Process" style="max-width: 100%; height: auto;">
-      <figcaption>Figure: Sentence and Model -Level Reflection Process</figcaption>
-    </figure>
+    <h2>Stage 2: sentence-level consistency</h2>
     <p>
-      Average multiple token scores (from varied rating prompts) and penalize
-      high variance:
+      The same example is evaluated with several prompt templates. Their token-level scores are averaged, then divided by an
+      uncertainty penalty based on standard deviation.
     </p>
-    <p class="math">
-      \(
+    <div class="equation-block">
+      \[
         S^{\mathrm{sent}}
-        = \frac{
-            \frac{1}{K}\sum_{i=1}^K S^{\mathrm{token}}_{i}
-          }{
-            1 + \alpha \times 
-            \underbrace{\mathrm{Std}\{S^{\mathrm{token}}_{i}\}_{i=1}^K}_{\text{Uncertainty}}
-          }
-      \)
-      <span class="arrow">→ w/ prompt phrasing.</span>
+        =
+        \frac{
+          \frac{1}{M}\sum_{m=1}^{M}S^{\mathrm{token}}_m
+        }{
+          1+\alpha\,
+          \operatorname{Std}
+          \left(S^{\mathrm{token}}_1,\dots,S^{\mathrm{token}}_M\right)
+        } .
+      \]
+    </div>
+    <p>
+      An example that receives a high score only under one convenient wording is less trustworthy than one that scores well across
+      prompt variations.
     </p>
 
-    <h4>3. Model-Level Reflection</h4>
+    <h2>Stage 3: model-level consensus</h2>
     <p>
-      Combine all sentence-level scores into a global ranking:
+      Finally, sentence-level scores from several evaluator models are combined with model-size weights \(\theta_i\):
     </p>
-    <p class="math">
-      \(
-        \mathrm{Quality} \propto S^{\mathrm{model}}
-        = \sum_{i=1}^{N}\Bigl(
-            \tfrac{\theta_i}{\sum_{j=1}^{N}\theta_j}
-            \times
-            S^{\mathrm{sent}}_{i}
-          \Bigr)
-      \)
-      <span class="arrow">→ w/ prompt phrasing.</span>
-    </p>
+    <div class="equation-block">
+      \[
+        S^{\mathrm{model}}
+        =
+        \sum_{i=1}^{N}
+        \frac{\theta_i}{\sum_{j=1}^{N}\theta_j}
+        S^{\mathrm{sent}}_i .
+      \]
+    </div>
+    <figure>
+      <img src="figures/2.gif" alt="Sentence-level and model-level SelectIT reflection">
+      <figcaption>Prompt consistency and multi-model agreement turn a fragile rating into a more stable ranking signal.</figcaption>
+    </figure>
 
-    <h3 id="results">Key Results</h3>
+    <h2>Results</h2>
     <p>
-      SelectIT outperforms vanilla Alpaca tuning and other selection baselines,
-      with strong gains on reasoning (BBH, GSM), coding (HumanEval), and
-      multilingual (TyDiQA) tasks.
+      The method selects the highest-ranked portion of the instruction dataset and reports gains over vanilla tuning and alternative
+      selection baselines across reasoning, coding, and multilingual evaluations.
     </p>
-    <img src="figures/paper_2_result_table.png" alt="Results" style="max-width: 100%; height: auto;">
+    <img src="figures/paper_2_result_table.png" alt="SelectIT experiment results">
+    <div class="article-takeaway">
+      <strong>Practical caution</strong>
+      Self-reflection inherits evaluator bias. Stable agreement can still be systematically wrong, so quality scoring should be audited
+      against task diversity, answer correctness, and downstream validation performance.
+    </div>
+
+    <div class="cta">
+      Reference:
+      Liu et al., “SelectIT: Selective Instruction Tuning for LLMs via Uncertainty-Aware Self-Reflection,” arXiv:2402.16705.
+    </div>
   </main>
-  <footer style="text-align: center; padding: 20px 0;">
-    <p>© Chaitali & AI gang</p>
-  </footer>
+  <footer><p>AIzora / instruction selection and self-reflection</p></footer>
+  <script src="article-interactions.js?v=20260716-katex"></script>
 </body>
 </html>

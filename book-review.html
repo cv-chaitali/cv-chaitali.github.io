@@ -1,239 +1,153 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Book Reviews — Chaitali</title>
+  <title>Book Review - Chaitali Bhattacharyya</title>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
   <style>
-    :root { --highlight-color: #A78BFA; }
     .books-page {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 0 20px 60px;
+      max-width: 900px;
+      margin: 20px auto 40px;
     }
 
-    /* ── Hero ── */
+    .books-hero,
+    .book-card,
+    .reading-note {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(109, 40, 217, 0.12);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+
     .books-hero {
-      text-align: center;
-      padding: 20px 0 48px;
-      position: relative;
+      padding: 24px;
+      margin-bottom: 18px;
     }
 
-    .books-hero::after {
-      content: "";
-      display: block;
-      width: 60px;
-      height: 3px;
-      background: linear-gradient(135deg, #A78BFA, #F472B6);
-      margin: 24px auto 0;
-      border-radius: 2px;
-    }
-
-    .books-hero h1 {
-      font-size: 44px;
-      font-weight: 700;
-      letter-spacing: -2px;
-      background: linear-gradient(135deg, #A78BFA 0%, #F472B6 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.1;
+    .books-hero .sanskrit-line {
+      font-size: 14px;
+      color: var(--highlight-color);
       margin-bottom: 10px;
+      letter-spacing: 0.04em;
     }
 
-    .books-hero-sub {
-      font-size: 13px;
-      opacity: 0.45;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .books-hero h1,
+    .reading-note h2,
+    .book-title {
+      margin-bottom: 12px;
     }
 
-    /* ── Shelf tabs ── */
-    .shelf-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 36px;
-      flex-wrap: wrap;
+    .books-hero p,
+    .book-review-text,
+    .reading-note p,
+    .reading-note li {
+      line-height: 1.8;
+      color: #333;
     }
 
-    .shelf-tab {
-      padding: 7px 18px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      border: 1px solid rgba(167, 139, 250, 0.2);
-      background: transparent;
-      color: var(--text-color);
-      font-family: var(--font);
-      transition: all 0.2s;
+    .books-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
     }
 
-    .shelf-tab:hover, .shelf-tab.active {
-      background: var(--highlight-color);
-      color: white;
-      border-color: var(--highlight-color);
-      box-shadow: 0 4px 12px rgba(167, 139, 250, 0.25);
+    .book-card,
+    .reading-note {
+      padding: 22px;
     }
 
-    /* ── Book card ── */
     .book-card {
       display: grid;
-      grid-template-columns: 90px 1fr;
-      gap: 24px;
-      padding: 24px;
-      border-radius: 16px;
-      margin-bottom: 20px;
-      background: rgba(167, 139, 250, 0.03);
-      border: 1px solid rgba(167, 139, 250, 0.08);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-      overflow: hidden;
+      grid-template-columns: 92px 1fr;
+      gap: 18px;
+      align-items: start;
     }
 
-    .book-card::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 4px;
-      background: linear-gradient(180deg, #A78BFA, #F472B6);
-      border-radius: 4px 0 0 4px;
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
-    .book-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 40px rgba(167, 139, 250, 0.12);
-      border-color: rgba(167, 139, 250, 0.2);
-    }
-
-    .book-card:hover::before { opacity: 1; }
-
-    [data-theme="dark"] .book-card {
-      background: rgba(196, 181, 253, 0.05);
-      border-color: rgba(196, 181, 253, 0.1);
-    }
-
-    /* ── Book spine/cover ── */
     .book-spine {
-      width: 90px;
-      height: 128px;
-      border-radius: 4px 8px 8px 4px;
+      width: 92px;
+      height: 136px;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
-      flex-shrink: 0;
-      box-shadow: -3px 3px 10px rgba(0,0,0,0.12), inset -4px 0 8px rgba(0,0,0,0.08);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .book-spine::after {
-      content: "";
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 8px;
-      background: rgba(0,0,0,0.12);
-      border-radius: 4px 0 0 4px;
-    }
-
-    /* ── Book info ── */
-    .book-info { display: flex; flex-direction: column; gap: 6px; }
-
-    .book-title {
-      font-size: 17px;
+      background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+      color: #ffffff;
+      font-size: 14px;
       font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .book-author {
-      font-size: 12px;
-      opacity: 0.5;
-      letter-spacing: 0.03em;
-    }
-
-    .book-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin: 4px 0;
-    }
-
-    .book-tag {
-      font-size: 11px;
-      padding: 3px 10px;
-      border-radius: 12px;
-      background: rgba(167, 139, 250, 0.08);
-      color: var(--highlight-color);
-      border: 1px solid rgba(167, 139, 250, 0.15);
-      font-weight: 500;
-    }
-
-    .book-rating {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stars { color: #f59e0b; letter-spacing: 1px; font-size: 14px; }
-    .rating-num { font-size: 12px; opacity: 0.45; }
-
-    .book-review-text {
-      font-size: 13px;
-      line-height: 1.7;
-      opacity: 0.7;
-      margin-top: 4px;
+      text-align: center;
+      padding: 10px;
+      box-shadow: 0 8px 22px rgba(109, 40, 217, 0.22);
     }
 
     .read-badge {
       display: inline-block;
-      font-size: 10px;
-      padding: 2px 9px;
-      border-radius: 10px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      align-self: flex-start;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(109, 40, 217, 0.1);
+      color: var(--highlight-color);
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    .badge-read    { background: rgba(16,185,129,0.1); color: #059669; border: 1px solid rgba(16,185,129,0.2); }
-    .badge-reading { background: rgba(245,158,11,0.1); color: #d97706; border: 1px solid rgba(245,158,11,0.2); }
-    .badge-want    { background: rgba(99,102,241,0.1); color: #6366f1; border: 1px solid rgba(99,102,241,0.2); }
-
-    /* ── Empty state ── */
-    .books-empty {
-      text-align: center;
-      padding: 80px 20px;
-      opacity: 0.35;
+    .book-author {
+      margin-bottom: 12px;
+      color: var(--highlight-color);
+      font-weight: 700;
     }
 
-    .books-empty-icon { font-size: 48px; margin-bottom: 12px; }
-    .books-empty p { font-size: 14px; }
+    .book-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
 
-    @media (max-width: 520px) {
-      .book-card { grid-template-columns: 70px 1fr; gap: 16px; }
-      .book-spine { width: 70px; height: 100px; }
+    .book-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(109, 40, 217, 0.08);
+      color: var(--highlight-color);
+      font-size: 12px;
+      border: 1px solid rgba(109, 40, 217, 0.16);
+    }
+
+    .reading-note ul {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .reading-note li {
+      margin-bottom: 10px;
+    }
+
+    .reading-note li::before {
+      content: "- ";
+      color: var(--highlight-color);
+      font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+      .books-grid,
+      .book-card {
+        grid-template-columns: 1fr;
+      }
+
+      .book-spine {
+        width: 100%;
+        height: 72px;
+      }
     }
   </style>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-T7CPWZ8SX5"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-T7CPWZ8SX5');
-  </script>
 </head>
-
 <body data-theme="light">
   <nav class="nav">
     <div class="nav-links">
       <a href="index.html#about">About</a>
-      <a href="cv.html">CV/Résumé</a>
+      <a href="cv.html">CV/Resume</a>
       <a href="aizora/index.html">Blogs</a>
       <div class="nav-dropdown">
         <span class="dropdown-toggle">Etc ▾</span>
@@ -247,62 +161,50 @@
     <div class="theme-toggle" id="themeToggle">☀️</div>
   </nav>
 
-  <div class="books-page">
-    <div class="books-hero">
-      <h1>Book Reviews</h1>
-      <p class="books-hero-sub">notes from the reading chair</p>
-    </div>
+  <main class="books-page">
+    <section class="books-hero reveal">
+      <div class="sanskrit-line">Atma Anatma Viveka</div>
+      <h1>Book Review</h1>
+      <p>
+        I am still keeping this page simple, but no longer empty. I wanted to write at least a few proper lines here,
+        and this felt like the right first book to note down.
+      </p>
+    </section>
 
-    <div class="shelf-tabs">
-      <button class="shelf-tab active" data-filter="all">All</button>
-      <button class="shelf-tab" data-filter="read">Read</button>
-      <button class="shelf-tab" data-filter="reading">Reading</button>
-      <button class="shelf-tab" data-filter="want">Want to Read</button>
-    </div>
-
-    <div id="booksList">
-      <!-- ── Add book entries below. Copy-paste the template. ── -->
-
-      <!--
-      <div class="book-card" data-status="read">
-        <div class="book-spine" style="background: linear-gradient(160deg,#A78BFA,#a855f7);">📖</div>
-        <div class="book-info">
-          <span class="read-badge badge-read">Read</span>
-          <div class="book-title">Book Title Here</div>
-          <div class="book-author">Author Name · Year</div>
-          <div class="book-tags">
-            <span class="book-tag">Fiction</span>
-            <span class="book-tag">Sci-Fi</span>
-          </div>
-          <div class="book-rating">
-            <span class="stars">★★★★☆</span>
-            <span class="rating-num">4/5</span>
-          </div>
-          <p class="book-review-text">Your thoughts on the book — what you loved, what surprised you, what stayed with you.</p>
-        </div>
-      </div>
-      -->
-
-      <div class="book-card" data-status="reading">
-        <div class="book-spine" style="background: linear-gradient(160deg, #b45309, #f59e0b);"></div>
-        <div class="book-info">
-          <span class="read-badge badge-reading">Currently Reading</span>
-          <div class="book-title">Atma Anatma Viveka of Shankara</div>
+    <section class="books-grid reveal">
+      <article class="book-card">
+        <div class="book-spine">ATMA<br>ANATMA<br>VIVEKA</div>
+        <div>
+          <span class="read-badge">Currently Reading</span>
+          <h2 class="book-title">Atma Anatma Viveka</h2>
           <div class="book-author">Adi Shankaracharya</div>
           <div class="book-tags">
             <span class="book-tag">Philosophy</span>
             <span class="book-tag">Advaita Vedanta</span>
             <span class="book-tag">Sanskrit</span>
           </div>
+          <p class="book-review-text">
+            I am reading this slowly, and that pace feels correct for it. What stays with me most is the insistence on
+            distinction: what is essential, what is borrowed, what is mistaken for the self, and what remains after that confusion
+            is removed. Even without trying to connect it to research, it naturally reminds me of good scientific thinking:
+            reduce noise, identify the actual structure, and do not confuse appearance with substance.
+          </p>
         </div>
-      </div>
+      </article>
 
-      <div class="books-empty">
-        <div class="books-empty-icon">📖</div>
-        <p>Too many books to organise — reviews will appear here once there's time to put them together properly.</p>
-      </div>
-    </div>
-  </div>
+      <aside class="reading-note">
+        <h2>Why this one matters to me</h2>
+        <p>
+          Some books feel useful because they explain a topic. This one feels useful because it changes the speed at which I read and think.
+        </p>
+        <ul>
+          <li>It rewards patience instead of speed.</li>
+          <li>It makes clarity feel like discipline, not style.</li>
+          <li>It reminds me that the hardest part is often separating what is central from what is distracting.</li>
+        </ul>
+      </aside>
+    </section>
+  </main>
 
   <footer>© Chaitali & AI gang</footer>
 
@@ -312,18 +214,19 @@
       this.textContent = document.body.dataset.theme === 'light' ? '☀️' : '🌙';
     });
 
-    // Shelf tab filter
-    document.querySelectorAll('.shelf-tab').forEach(btn => {
-      btn.addEventListener('click', function () {
-        document.querySelectorAll('.shelf-tab').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        const filter = this.dataset.filter;
-        document.querySelectorAll('.book-card').forEach(card => {
-          card.style.display = (filter === 'all' || card.dataset.status === filter) ? '' : 'none';
-        });
-      });
-    });
+    function reveal() {
+      var reveals = document.querySelectorAll(".reveal");
+      for (var i = 0; i < reveals.length; i++) {
+        var windowHeight = window.innerHeight;
+        var elementTop = reveals[i].getBoundingClientRect().top;
+        var elementVisible = 150;
+        if (elementTop < windowHeight - elementVisible) {
+          reveals[i].classList.add("active");
+        }
+      }
+    }
+    window.addEventListener("scroll", reveal);
+    reveal();
   </script>
 </body>
-
 </html>

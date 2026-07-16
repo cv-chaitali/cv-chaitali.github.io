@@ -3,248 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AIzora - Blog</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-T7CPWZ8SX5"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-T7CPWZ8SX5', {
-      debug_mode: true
-    });
-  </script>
+  <meta name="theme-color" content="#f2eadb">
+  <title>AIzora - Blog Cortex</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20260716-neural">
 </head>
-<body>
-  <header>
-    <h1>AIzora - Blog</h1>
-    <p>Tutorials and insights on AI and machine learning</p>
-  </header>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="paper-summary.html">Paper Summaries</a>
-  </nav>
-  <main>
-    <h2>Blog Posts</h2>
-    
-    <!-- Search and Sort Controls -->
-    <div class="controls">
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="🔍 Search by title, tag, or topic...">
+<body class="neural-site">
+  <div class="neural-shell">
+    <header class="neural-topbar">
+      <a class="neural-brand" href="index.html" aria-label="AIzora home">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span>AIzora</span>
+      </a>
+      <nav class="neural-nav" aria-label="Primary navigation">
+        <a href="index.html">Mind map</a>
+        <a href="blog.html" class="active">Blogs</a>
+        <a href="paper-summary.html">Paper notes</a>
+        <a href="../index.html">Portfolio</a>
+      </nav>
+      <div class="network-status">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span id="signalCopy">Network awake</span>
       </div>
-      <div class="sort-buttons">
-        <button class="sort-btn active" data-sort="latest">Latest First</button>
-        <button class="sort-btn" data-sort="oldest">Oldest First</button>
-      </div>
-    </div>
-    
-    <div class="card-container" id="blogContainer">
-      <!-- Shapley Value -->
-      <div class="card" onclick="window.location.href='shapley.html'">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="shapley.html">Shapley Value</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-08-15</span>
-            </div>
+    </header>
+
+    <main>
+      <section class="neural-intro">
+        <div>
+          <span class="neural-kicker">Blog cortex / explainers &amp; working notes</span>
+          <h1>Ideas, firing together.</h1>
+        </div>
+        <p>Start with a blog neuron, then follow its live connections into adjacent explainers and relevant paper summaries.</p>
+      </section>
+
+      <section class="neural-workspace" aria-label="Interactive map of blog posts and related papers">
+        <div class="neural-toolbar">
+          <label class="neural-search">
+            <span>Search cortex</span>
+            <input id="neuralSearch" type="search" placeholder="RAG, loss functions, Shapley..." autocomplete="off">
+          </label>
+          <div class="network-filters" aria-label="Filter note type">
+            <button type="button" class="active" data-network-filter="All">All</button>
+            <button type="button" data-network-filter="Blog">Blogs</button>
+            <button type="button" data-network-filter="Paper">Papers</button>
           </div>
+          <button class="random-thought" id="randomThought" type="button">Surprise me</button>
         </div>
-        <p class="card-summary">Understanding Shapley values and their applications in machine learning model interpretability and feature importance.</p>
-        <div class="tags">
-          <span class="tag blog">Blog</span>
-          <span class="tag">Explainability</span>
-          <span class="tag">Game Theory</span>
-        </div>
-      </div>
 
-      <!-- Algorithm-based dataset selection -->
-      <div class="card" onclick="window.location.href='algorithm.html'">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="algorithm.html">Algorithm-based Dataset Selection</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-09-20</span>
-            </div>
+        <div class="mind-layout">
+          <div class="brain-stage">
+            <canvas id="synapseCanvas" aria-hidden="true"></canvas>
+            <div class="brain-label brain-label--left">Blog neurons</div>
+            <div class="brain-label brain-label--right">Connected papers</div>
+            <div class="node-layer" id="nodeLayer"></div>
           </div>
+          <aside class="thought-panel" id="thoughtPanel" aria-live="polite"></aside>
         </div>
-        <p class="card-summary">Exploring algorithmic approaches to intelligently select optimal subsets of data for training machine learning models efficiently.</p>
-        <div class="tags">
-          <span class="tag blog">Blog</span>
-          <span class="tag">Data Selection</span>
-          <span class="tag">Optimization</span>
-        </div>
-      </div>
+      </section>
+    </main>
 
-      <!-- Camera Calibration (External) -->
-      <div class="card" onclick="window.open('https://medium.com/@chaitalibh.cb/camera-calibration-with-checkerboard-54f93af742a0', '_blank')">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="https://medium.com/@chaitalibh.cb/camera-calibration-with-checkerboard-54f93af742a0" class="external-link" target="_blank">Camera Calibration</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-06-10</span>
-            </div>
-          </div>
-        </div>
-        <p class="card-summary">A comprehensive guide to camera calibration using checkerboard patterns, covering intrinsic and extrinsic parameters.</p>
-        <div class="tags">
-          <span class="tag blog">Blog</span>
-          <span class="tag">Computer Vision</span>
-          <span class="tag">Calibration</span>
-        </div>
-      </div>
-
-      <!-- CNN Visual Explanation (External) -->
-      <div class="card" onclick="window.open('https://medium.com/@chaitalibh.cb/detailed-and-visual-explanation-convolutional-neural-networks-42c89756f593', '_blank')">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="https://medium.com/@chaitalibh.cb/detailed-and-visual-explanation-convolutional-neural-networks-42c89756f593" class="external-link" target="_blank">Detailed and Visual Explanation: Convolutional Neural Networks</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-05-22</span>
-            </div>
-          </div>
-        </div>
-        <p class="card-summary">A visual deep-dive into how convolutional neural networks work, from basic convolutions to advanced architectures.</p>
-        <div class="tags">
-          <span class="tag blog">Blog</span>
-          <span class="tag">Deep Learning</span>
-          <span class="tag">CNN</span>
-          <span class="tag">Tutorial</span>
-        </div>
-      </div>
-
-      <!-- Loss Functions -->
-      <div class="card" onclick="window.location.href='loss_functions.html'">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title"><a href="loss_functions.html">Loss Functions</a></h3>
-            <div class="card-meta">
-              <span class="card-date">📅 2024-09-15</span>
-            </div>
-          </div>
-        </div>
-        <p class="card-summary">A comprehensive guide to loss functions in machine learning, covering regression, classification, and reconstruction losses with mathematical derivations.</p>
-        <div class="tags">
-          <span class="tag blog">Blog</span>
-          <span class="tag">Deep Learning</span>
-          <span class="tag">Mathematics</span>
-        </div>
-      </div>
-    </div>
-  </main>
-  <footer>
-    <p>© Chaitali & AI gang</p>
-  </footer>
-
-  <script>
-    // Blog posts data
-    const blogPosts = [
-      {
-        title: 'Shapley Value',
-        url: 'shapley.html',
-        date: '2024-08-15',
-        summary: 'Understanding Shapley values and their applications in machine learning model interpretability and feature importance.',
-        tags: ['Blog', 'Explainability', 'Game Theory']
-      },
-      {
-        title: 'Algorithm-based Dataset Selection',
-        url: 'algorithm.html',
-        date: '2024-09-20',
-        summary: 'Exploring algorithmic approaches to intelligently select optimal subsets of data for training machine learning models efficiently.',
-        tags: ['Blog', 'Data Selection', 'Optimization']
-      },
-      {
-        title: 'Camera Calibration',
-        url: 'https://medium.com/@chaitalibh.cb/camera-calibration-with-checkerboard-54f93af742a0',
-        date: '2024-06-10',
-        summary: 'A comprehensive guide to camera calibration using checkerboard patterns, covering intrinsic and extrinsic parameters.',
-        tags: ['Blog', 'Computer Vision', 'Calibration'],
-        external: true
-      },
-      {
-        title: 'Detailed and Visual Explanation: Convolutional Neural Networks',
-        url: 'https://medium.com/@chaitalibh.cb/detailed-and-visual-explanation-convolutional-neural-networks-42c89756f593',
-        date: '2024-05-22',
-        summary: 'A visual deep-dive into how convolutional neural networks work, from basic convolutions to advanced architectures.',
-        tags: ['Blog', 'Deep Learning', 'CNN', 'Tutorial'],
-        external: true
-      },
-      {
-        title: 'Loss Functions',
-        url: 'loss_functions.html',
-        date: '2024-09-15',
-        summary: 'A comprehensive guide to loss functions in machine learning, covering regression, classification, and reconstruction losses with mathematical derivations.',
-        tags: ['Blog', 'Deep Learning', 'Mathematics']
-      }
-    ];
-
-    let currentPosts = [...blogPosts];
-    let currentSort = 'latest';
-
-    // Render posts
-    function renderPosts(posts) {
-      const container = document.getElementById('blogContainer');
-      if (posts.length === 0) {
-        container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 2rem;">No posts found matching your search.</p>';
-        return;
-      }
-
-      container.innerHTML = posts.map(post => `
-        <div class="card" onclick="${post.external ? `window.open('${post.url}', '_blank')` : `window.location.href='${post.url}'`}">
-          <div class="card-header">
-            <div>
-              <h3 class="card-title">
-                <a href="${post.url}" ${post.external ? 'class="external-link" target="_blank"' : ''}>${post.title}</a>
-              </h3>
-              <div class="card-meta">
-                <span class="card-date">📅 ${post.date}</span>
-              </div>
-            </div>
-          </div>
-          <p class="card-summary">${post.summary}</p>
-          <div class="tags">
-            ${post.tags.map(tag => `<span class="tag ${tag === 'Blog' ? 'blog' : ''}">${tag}</span>`).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // Search functionality
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase();
-      currentPosts = blogPosts.filter(post => 
-        post.title.toLowerCase().includes(query) ||
-        post.summary.toLowerCase().includes(query) ||
-        post.tags.some(tag => tag.toLowerCase().includes(query))
-      );
-      sortPosts(currentSort);
-    });
-
-    // Sort functionality
-    function sortPosts(order) {
-      currentSort = order;
-      currentPosts.sort((a, b) => {
-        const dateA = new Date(a.date);
-        const dateB = new Date(b.date);
-        return order === 'latest' ? dateB - dateA : dateA - dateB;
-      });
-      renderPosts(currentPosts);
-    }
-
-    document.querySelectorAll('.sort-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        sortPosts(btn.dataset.sort);
-      });
-    });
-
-    // Initial render
-    sortPosts('latest');
-  </script>
+    <footer class="neural-footer">
+      <span>AIzora / blog cortex</span>
+      <span>Select a node to trace its conceptual neighbors.</span>
+    </footer>
+  </div>
+  <script src="neural.js?v=20260716"></script>
 </body>
 </html>
