@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f2eadb">
+  <meta name="theme-color" content="#faf9f5">
   <title>AIzora - SelectIT Paper Summary</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,9 +14,18 @@
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
   <script defer src="katex-init.js?v=20260716"></script>
+  <link rel="stylesheet" href="reading.css">
+  <script defer src="comments.js"></script>
 </head>
 <body class="article-page paper-article enhanced-article">
   <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <nav aria-label="AIzora">
+    <a href="index.html">AIzora</a>
+    <a href="blog.html">Articles</a>
+    <a href="paper-summary.html">Paper notes</a>
+    <a href="map.html">Mind map</a>
+    <a href="#comments">Comments ↓</a>
+  </nav>
   <header class="compact-header article-masthead">
     <span class="eyebrow">Paper note / 02</span>
     <h1>SelectIT: Selective Instruction Tuning</h1>
@@ -27,12 +36,6 @@
       <span>Interactive score cascade</span>
     </div>
   </header>
-  <nav>
-    <a href="paper-summary.html" class="active">Paper library</a>
-    <a href="index.html">Mind map</a>
-    <a href="blog.html">Blogs</a>
-    <a href="../index.html">Portfolio</a>
-  </nav>
 
   <main class="content article-content">
     <h2>Select less, tune better</h2>
@@ -189,6 +192,12 @@
       Liu et al., “SelectIT: Selective Instruction Tuning for LLMs via Uncertainty-Aware Self-Reflection,” arXiv:2402.16705.
     </div>
   </main>
+  <section class="discussion" id="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Comments</h2>
+    <p>Sign in on GitHub to leave a public comment. Replies appear here.</p>
+    <div id="replies" aria-live="polite"></div>
+    <a id="comment-link" href="https://github.com/cv-chaitali/cv-chaitali.github.io/issues" target="_blank" rel="noopener">Comment on GitHub ↗</a>
+  </section>
   <footer><p>AIzora / instruction selection and self-reflection</p></footer>
   <script src="article-interactions.js?v=20260716-katex"></script>
 </body>

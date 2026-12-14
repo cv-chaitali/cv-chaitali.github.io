@@ -2,142 +2,75 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7dce7">
-  <meta name="description" content="A tactile, randomized film roll from a personal visual diary.">
-  <title>Visual Diary</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17161a">
+  <meta name="description" content="Visual Diary, a collection of photographs by Chaitali Bhattacharyya.">
+  <title>Visual Diary · Chaitali Bhattacharyya</title>
   <link rel="icon" href="data:,">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="gallery.css">
-  <script src="gallery.js" defer></script>
+  <link rel="preload" href="assets/diary/27-wide.webp" as="image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="gallery.css?v=3">
+  <script src="gallery.js?v=3" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#filmRoll">Skip to the film roll</a>
-
-  <header class="site-header">
-    <a class="wordmark" href="index.html" aria-label="Back to portfolio home">
-      <span aria-hidden="true">&#8592;</span>
-      <span>Home</span>
-    </a>
-
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a href="index.html#about">About</a>
-      <a href="cv.html">CV</a>
-      <a href="aizora/index.html">Blogs</a>
-      <a class="is-current" href="gallery.html" aria-current="page">Gallery</a>
-    </nav>
-  </header>
-
+  <a href="#filmRoll" class="skip">Skip to all photos</a>
   <main>
-    <section class="gallery-intro" aria-labelledby="galleryTitle">
-      <div class="intro-copy">
-        <p class="eyebrow">Canon archive / one roll at a time</p>
-        <h1 id="galleryTitle">Visual Diary</h1>
-        <p class="intro-note">Small moments, kept on a roll. Drag the film, use the arrow keys, or shuffle it into a new order.</p>
+    <section class="cover" aria-labelledby="title">
+      <img id="feature" src="assets/diary/27-wide.webp" alt="Crimson clouds above mountain silhouettes at sunset" fetchpriority="high">
+      <header class="wrap">
+        <a href="index.html"><span aria-hidden="true">←</span> Chaitali Bhattacharyya</a>
+        <nav aria-label="Portfolio">
+          <a href="index.html#about">About</a><a href="cv.html">CV</a><a href="aizora/index.html">AIzora</a>
+        </nav>
+      </header>
+      <div class="wrap heading">
+        <h1 id="title">Visual <em>Diary</em></h1>
+        <a href="#filmRoll">View all 33 photographs ↓</a>
       </div>
-
-      <div class="roll-stamp" aria-label="Archive details">
-        <span>Roll</span>
-        <strong>001</strong>
-        <span>33 exposures</span>
+      <div class="wrap controls">
+        <button class="caption" id="expand" aria-label="Open featured photo">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+          <span id="featureName" aria-live="polite">Afterglow</span>
+        </button>
+        <div class="stepper">
+          <span id="slideCount">01 / 06</span>
+          <button class="circle" id="back" aria-label="Previous featured photo">←</button>
+          <button class="circle" id="forward" aria-label="Next featured photo">→</button>
+        </div>
       </div>
     </section>
-
-    <section class="film-room" id="filmRoll" aria-labelledby="filmHeading">
-      <div class="film-toolbar">
-        <div class="frame-readout" aria-live="polite">
-          <span>Frame</span>
-          <strong id="currentFrame">01</strong>
-          <span>/ 33</span>
+    <section class="wrap archive" id="filmRoll" aria-label="Photo collection">
+      <div class="toolbar">
+        <div id="filters" role="group" aria-label="Filter photographs">
+          <button aria-pressed="true">All</button>
+          <button aria-pressed="false">Streets</button>
+          <button aria-pressed="false">Nature</button>
+          <button aria-pressed="false">Sky</button>
+          <button aria-pressed="false">Moon</button>
         </div>
-
-        <h2 id="filmHeading">The film roll</h2>
-
-        <div class="film-actions" aria-label="Film controls">
-          <button class="icon-button" id="previousFrame" type="button" aria-label="Previous frame" title="Previous frame">
-            <span aria-hidden="true">&#8592;</span>
-          </button>
-          <button class="shuffle-button" id="shuffleRoll" type="button">
-            <span class="shuffle-mark" aria-hidden="true"></span>
-            <span>Shuffle roll</span>
-          </button>
-          <button class="icon-button" id="nextFrame" type="button" aria-label="Next frame" title="Next frame">
-            <span aria-hidden="true">&#8594;</span>
-          </button>
-        </div>
+        <button id="shuffle" aria-label="Shuffle photos">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M2 5h2c7 0 8 14 15 14h3m-4-4 4 4-4 4M2 19h2c3 0 4-2 6-5m4-5c2-3 3-4 5-4h3m-4-4 4 4-4 4"/></svg>
+          <span>Shuffle</span>
+        </button>
       </div>
-
-      <div class="film-stage">
-        <div class="reel reel-left" aria-hidden="true">
-          <span class="reel-spoke reel-spoke-one"></span>
-          <span class="reel-spoke reel-spoke-two"></span>
-          <span class="reel-hub"></span>
-        </div>
-
-        <div class="film-viewport" id="filmViewport" tabindex="0" aria-label="Scrollable film roll. Drag horizontally or use left and right arrow keys.">
-          <div class="film-track" id="filmTrack"></div>
-        </div>
-
-        <div class="reel reel-right" aria-hidden="true">
-          <span class="reel-spoke reel-spoke-one"></span>
-          <span class="reel-spoke reel-spoke-two"></span>
-          <span class="reel-hub"></span>
-        </div>
-      </div>
-
-      <div class="film-footer">
-        <p><span class="gesture-line" aria-hidden="true"></span> Drag or scroll to roll the film</p>
-        <label class="scrubber-label" for="filmScrubber">
-          <span class="visually-hidden">Choose a frame</span>
-          <input id="filmScrubber" type="range" min="0" max="32" value="0" step="1">
-        </label>
-        <p>Tap a frame to open it</p>
-      </div>
-    </section>
-
-    <section class="archive-note" aria-label="Gallery note">
-      <p>Every shuffle makes a different contact sheet.</p>
-      <span aria-hidden="true">33 / Canon</span>
+      <div id="grid"></div>
+      <noscript>Enable JavaScript to browse the photo collection.</noscript>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <p>&copy; <span id="currentYear"></span> Photographs from the personal archive.</p>
-    <a href="index.html">Back home <span aria-hidden="true">&#8599;</span></a>
-  </footer>
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
-    <div class="lightbox-backdrop" data-close-lightbox></div>
-    <div class="lightbox-shell">
-      <div class="lightbox-topbar">
-        <div>
-          <p class="lightbox-kicker">Visual diary</p>
-          <h2 id="lightboxTitle">Frame 01</h2>
-        </div>
-        <button class="lightbox-close" type="button" aria-label="Close image" title="Close image" data-close-lightbox>
-          <span aria-hidden="true">&#215;</span>
-        </button>
-      </div>
-
-      <div class="lightbox-image-wrap">
-        <button class="lightbox-arrow lightbox-previous" id="lightboxPrevious" type="button" aria-label="Previous image" title="Previous image">
-          <span aria-hidden="true">&#8592;</span>
-        </button>
-        <img id="lightboxImage" alt="">
-        <button class="lightbox-arrow lightbox-next" id="lightboxNext" type="button" aria-label="Next image" title="Next image">
-          <span aria-hidden="true">&#8594;</span>
-        </button>
-      </div>
-
-      <div class="lightbox-caption">
-        <span id="lightboxCount">01 / 33</span>
-        <span id="lightboxFilename"></span>
+  <footer class="wrap"><span>© Chaitali Bhattacharyya</span><a href="#">Back to top ↑</a></footer>
+  <dialog aria-label="Photo viewer">
+    <button class="circle" id="close" aria-label="Close photo">×</button>
+    <img id="full" alt="">
+    <div class="controls">
+      <div class="caption"><span aria-live="polite" id="titleFull"></span><a id="original" target="_blank" rel="noopener">Original ↗</a></div>
+      <div class="stepper">
+        <span id="position"></span>
+        <button class="circle" id="previous" aria-label="Previous photo">←</button>
+        <button class="circle" id="next" aria-label="Next photo">→</button>
       </div>
     </div>
-  </div>
-
-  <noscript>
-    <p class="noscript-note">JavaScript is required to roll and open this gallery.</p>
-  </noscript>
+  </dialog>
 </body>
 </html>

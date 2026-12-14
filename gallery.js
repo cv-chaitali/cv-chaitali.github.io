@@ -1,422 +1,158 @@
 const photos = [
-  "1.jpg",
-  "2.jpg",
-  "3.jpg",
-  "4.jpg",
-  "5.jpg",
-  "6.jpg",
-  "7.jpg",
-  "8.jpg",
-  "9.jpg",
-  "10.jpg",
-  "IMG_1170.JPG",
-  "IMG_1848.JPG",
-  "IMG_2986.JPG",
-  "IMG_2987.JPG",
-  "IMG_2992.JPG",
-  "IMG_2993.JPG",
-  "IMG_3007.JPG",
-  "IMG_3008.JPG",
-  "IMG_3009.JPG",
-  "IMG_3011.JPG",
-  "IMG_3016.JPG",
-  "IMG_3021.JPG",
-  "IMG_3034.JPG",
-  "IMG_3036.JPG",
-  "IMG_3039.JPG",
-  "IMG_3285.JPG",
-  "IMG_3305.JPG",
-  "IMG_3308.JPG",
-  "IMG_3588(1)(1).jpg",
-  "IMG_3689.JPG",
-  "IMG_3760 (1).JPG",
-  "IMG_3771(1).jpg",
-  "IMG_3773(1)(1).jpg"
-].map((filename, archiveIndex) => ({
-  filename,
-  archiveIndex,
-  src: `canon/${filename}`
-}));
+  ["1.jpg","Streets","Before opening","Red lanterns hanging over a closed shopping arcade"],
+  ["2.jpg","Streets","Dappled light","A tree casting shadows on a sunlit storefront"],
+  ["3.jpg","Streets","The passage","A narrow alley beyond a covered shopping street"],
+  ["4.jpg","Streets","Looking up","Shoppers on a narrow street under clear blue sky"],
+  ["5.jpg","Nature","River bend","A river winding between autumn hills and buildings"],
+  ["6.jpg","Nature","Copper hills","Forested ridges stretching into the blue distance"],
+  ["7.jpg","Nature","Through the leaves","Golden branches framing a mountain ridge"],
+  ["8.jpg","Moon","Day moon","A pale moon against a cloudless blue sky"],
+  ["9.jpg","Sky","Peach light","Sunlight turning the edges of a cloud pink"],
+  ["10.jpg","Sky","On the wire","A bird perched on electrical wires at sunset"],
+  ["IMG_1170.JPG","Moon","Crescent","A slim, bright crescent against a deep blue sky"],
+  ["IMG_1848.JPG","Nature","First blossoms","Pink blossoms framing a green hillside"],
+  ["IMG_2986.JPG","Nature","Changing canopy","A flowering tree against dark woodland"],
+  ["IMG_2987.JPG","Nature","Late autumn","Sunlight on gold and green trees beside a building"],
+  ["IMG_2992.JPG","Moon","Veil","A bright moon peeking through blue clouds"],
+  ["IMG_2993.JPG","Moon","Cloud break","Moonlight spilling through a gap in the clouds"],
+  ["IMG_3007.JPG","Moon","Drifting","A faint moon among bands of cloud"],
+  ["IMG_3008.JPG","Moon","Halo","A bright moon surrounded by a soft glow"],
+  ["IMG_3009.JPG","Moon","Suspended","Moonlight between two dark clouds"],
+  ["IMG_3011.JPG","Moon","Passing clouds","The moon behind a streak of grey cloud"],
+  ["IMG_3016.JPG","Nature","Quiet path","Orange trees arching over a paved footpath"],
+  ["IMG_3021.JPG","Streets","Autumn crossing","A crossing sign by a tree-lined road"],
+  ["IMG_3034.JPG","Streets","Grounded","An aircraft and white cars beneath a clear sky"],
+  ["IMG_3036.JPG","Nature","Cosmos","Pink and white cosmos flowers in a field"],
+  ["IMG_3039.JPG","Streets","By the water","Apartment towers along the water below dusky hills"],
+  ["IMG_3285.JPG","Sky","Last light","Bare branches silhouetted against a twilight sky"],
+  ["IMG_3305.JPG","Sky","Afterglow","Crimson clouds above mountain silhouettes at sunset"],
+  ["IMG_3308.JPG","Sky","At the horizon","A sliver of sunlight above a mountain ridge"],
+  ["IMG_3588(1)(1).jpg","Moon","Lunar detail","Close view of the moon and its craters"],
+  ["IMG_3689.JPG","Streets","Side street","Evening light between buildings along a narrow road"],
+  ["IMG_3760 (1).JPG","Streets","Written in light","Light trails spelling CELL at night"],
+  ["IMG_3771(1).jpg","Moon","Far away","Small bright moon in a black night sky"],
+  ["IMG_3773(1)(1).jpg","Moon","Night portrait","The textured surface of a nearly full moon"]
+].map(([filename, category, title, description], index) => ({
+  id: index + 1, filename, category, title, description
+}))
 
-const filmViewport = document.querySelector("#filmViewport");
-const filmTrack = document.querySelector("#filmTrack");
-const currentFrame = document.querySelector("#currentFrame");
-const filmScrubber = document.querySelector("#filmScrubber");
-const previousFrame = document.querySelector("#previousFrame");
-const nextFrame = document.querySelector("#nextFrame");
-const shuffleRoll = document.querySelector("#shuffleRoll");
-const reels = document.querySelectorAll(".reel");
+const byId = id => document.getElementById(id)
+const pad = value => String(value).padStart(2, "0")
+const grid = byId("grid")
+const dialog = document.querySelector("dialog")
+const cover = document.querySelector(".cover")
+const featured = [27, 3, 24, 15, 5, 10].map(id => photos[id - 1])
+let slide = 0
+let position = 0
+let collection = []
+let viewing = []
 
-const lightbox = document.querySelector("#lightbox");
-const lightboxImage = document.querySelector("#lightboxImage");
-const lightboxTitle = document.querySelector("#lightboxTitle");
-const lightboxCount = document.querySelector("#lightboxCount");
-const lightboxFilename = document.querySelector("#lightboxFilename");
-const lightboxPrevious = document.querySelector("#lightboxPrevious");
-const lightboxNext = document.querySelector("#lightboxNext");
-
-let roll = [];
-let activeIndex = 0;
-let lightboxIndex = 0;
-let lastFocusedElement = null;
-let scrollFrame = null;
-let isPointerDown = false;
-let pointerStartX = 0;
-let scrollStart = 0;
-let dragDistance = 0;
-let suppressNextClick = false;
-let pressedFrameIndex = null;
-
-function padFrame(value) {
-  return String(value).padStart(2, "0");
+function showFeature(offset) {
+  slide = (slide + offset + featured.length) % featured.length
+  const photo = featured[slide]
+  const image = byId("feature")
+  image.src = "assets/diary/" + photo.id + "-wide.webp"
+  image.alt = photo.description
+  byId("featureName").textContent = photo.title
+  byId("slideCount").textContent = pad(slide + 1) + " / " + pad(featured.length)
 }
 
-function shuffle(items) {
-  const shuffled = [...items];
-
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
-  }
-
-  return shuffled;
+function render() {
+  grid.innerHTML = collection.map(photo => `
+    <button class="frame" data-photo="${photo.id}" aria-label="View ${photo.title}">
+      <div><img loading="lazy" src="assets/diary/${photo.id}.webp" alt="${photo.description}"></div>
+      <span><small>${pad(photo.id)}</small>${photo.title}</span>
+    </button>
+  `).join("")
 }
 
-function createFrame(photo, index) {
-  const frame = document.createElement("button");
-  const image = document.createElement("img");
-  const frameNumber = document.createElement("span");
-  const filmType = document.createElement("span");
-
-  frame.className = "film-frame";
-  frame.type = "button";
-  frame.dataset.index = String(index);
-  frame.setAttribute("aria-label", `Open frame ${index + 1} in the image viewer`);
-
-  image.src = photo.src;
-  image.alt = `Visual diary photograph, frame ${index + 1}`;
-  image.loading = index < 4 ? "eager" : "lazy";
-  image.decoding = "async";
-  image.draggable = false;
-
-  frameNumber.className = "film-frame-number";
-  frameNumber.textContent = padFrame(index + 1);
-
-  filmType.className = "film-frame-type";
-  filmType.textContent = "C-41";
-
-  frame.append(image, frameNumber, filmType);
-  return frame;
+function filter(category) {
+  const opening = [1, 7, 11, 25, 9, 3, 15, 5, 30, 24, 27, 2]
+  collection = photos.filter(photo => category === "All" || photo.category === category)
+  const rank = photo => opening.includes(photo.id) ? opening.indexOf(photo.id) : opening.length
+  collection.sort((a,b) => rank(a) - rank(b))
+  render()
 }
 
-function renderRoll(nextRoll, startIndex = 0) {
-  roll = nextRoll;
-  filmTrack.replaceChildren(...roll.map(createFrame));
-  filmScrubber.max = String(roll.length - 1);
-  activeIndex = Math.max(0, Math.min(startIndex, roll.length - 1));
+byId("filters").addEventListener("click", event => {
+  const button = event.target.closest("button")
+  if (!button) return
+  for (const other of byId("filters").children) {
+    other.setAttribute("aria-pressed", String(other === button))
+  }
+  filter(button.textContent)
+  byId("filmRoll").scrollIntoView()
+})
 
-  requestAnimationFrame(() => {
-    scrollToFrame(activeIndex, "auto");
-    updateActiveFrame();
-  });
+byId("shuffle").onclick = () => {
+  for (let i = collection.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[collection[i], collection[j]] = [collection[j], collection[i]]
+  }
+  render()
+  byId("filmRoll").scrollIntoView()
 }
 
-function frameElements() {
-  return [...filmTrack.querySelectorAll(".film-frame")];
+function showPhoto(offset) {
+  position = (position + offset + viewing.length) % viewing.length
+  const photo = viewing[position]
+  const full = byId("full")
+  const original = "canon/" + encodeURIComponent(photo.filename)
+  full.alt = photo.description
+  full.src = "assets/diary/" + photo.id + ".webp"
+  const source = new Image()
+  source.onload = () => {
+    if (dialog.open && viewing[position] === photo) full.src = original
+  }
+  source.src = original
+  byId("original").href = original
+  byId("titleFull").textContent = photo.title
+  byId("position").textContent = pad(position + 1) + " / " + pad(viewing.length)
 }
 
-function getFrameCenter(frame) {
-  return frame.offsetLeft + (frame.offsetWidth / 2);
+function openViewer(items, index) {
+  viewing = items
+  position = index
+  dialog.showModal()
+  showPhoto(0)
 }
 
-function scrollToFrame(index, behavior = "smooth") {
-  const frames = frameElements();
-  const targetIndex = Math.max(0, Math.min(index, frames.length - 1));
-  const frame = frames[targetIndex];
-
-  if (!frame) {
-    return;
-  }
-
-  const left = getFrameCenter(frame) - (filmViewport.clientWidth / 2);
-  filmViewport.scrollTo({ left, behavior });
+grid.onclick = event => {
+  const button = event.target.closest("button")
+  if (button) openViewer(collection, collection.findIndex(item => item.id === Number(button.dataset.photo)))
+}
+byId("back").onclick = () => showFeature(-1)
+byId("forward").onclick = () => showFeature(1)
+byId("expand").onclick = () => openViewer(featured, slide)
+byId("previous").onclick = () => showPhoto(-1)
+byId("next").onclick = () => showPhoto(1)
+byId("close").onclick = () => dialog.close()
+dialog.onclose = () => {
+  byId("full").removeAttribute("src")
+  if (viewing === featured) showFeature(position - slide)
 }
 
-function findNearestFrame() {
-  const viewportCenter = filmViewport.scrollLeft + (filmViewport.clientWidth / 2);
-  let nearestIndex = 0;
-  let nearestDistance = Number.POSITIVE_INFINITY;
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const step = {ArrowLeft: -1, ArrowRight: 1}[event.key]
+  if (!step) return
+  if (dialog.open) showPhoto(step)
+  else if (cover.getBoundingClientRect().bottom > 0) showFeature(step)
+})
 
-  frameElements().forEach((frame, index) => {
-    const distance = Math.abs(getFrameCenter(frame) - viewportCenter);
-
-    if (distance < nearestDistance) {
-      nearestDistance = distance;
-      nearestIndex = index;
-    }
-  });
-
-  return nearestIndex;
+function enableSwipe(element, move) {
+  let start
+  element.addEventListener("touchstart", event => {
+    start = event.touches.length === 1 ? event.touches[0] : null
+  }, {passive:true})
+  element.addEventListener("touchend", event => {
+    if (!start) return
+    const end = event.changedTouches[0]
+    const dx = end.clientX - start.clientX
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(end.clientY - start.clientY)) move(dx < 0 ? 1 : -1)
+    start = null
+  })
 }
-
-function updateActiveFrame() {
-  activeIndex = findNearestFrame();
-
-  frameElements().forEach((frame, index) => {
-    const isCurrent = index === activeIndex;
-    frame.classList.toggle("is-current", isCurrent);
-    frame.setAttribute("aria-current", isCurrent ? "true" : "false");
-  });
-
-  currentFrame.textContent = padFrame(activeIndex + 1);
-  filmScrubber.value = String(activeIndex);
-
-  const rotation = filmViewport.scrollLeft * 0.16;
-  reels[0]?.style.setProperty("--reel-rotation", `${rotation}deg`);
-  reels[1]?.style.setProperty("--reel-rotation", `${rotation * -1}deg`);
-}
-
-function queueActiveFrameUpdate() {
-  if (scrollFrame !== null) {
-    return;
-  }
-
-  scrollFrame = requestAnimationFrame(() => {
-    updateActiveFrame();
-    scrollFrame = null;
-  });
-}
-
-function moveByFrame(direction) {
-  scrollToFrame(activeIndex + direction);
-}
-
-function reshuffleRoll() {
-  const randomStart = Math.floor(Math.random() * photos.length);
-  renderRoll(shuffle(photos), randomStart);
-  shuffleRoll.classList.remove("is-shuffling");
-  void shuffleRoll.offsetWidth;
-  shuffleRoll.classList.add("is-shuffling");
-}
-
-function openLightbox(index) {
-  const photo = roll[index];
-
-  if (!photo) {
-    return;
-  }
-
-  lastFocusedElement = document.activeElement;
-  lightboxIndex = index;
-  updateLightbox();
-  lightbox.hidden = false;
-  document.body.classList.add("lightbox-open");
-
-  requestAnimationFrame(() => {
-    lightbox.classList.add("is-open");
-    lightbox.querySelector(".lightbox-close").focus();
-  });
-}
-
-function updateLightbox() {
-  const photo = roll[lightboxIndex];
-  const displayFrame = padFrame(lightboxIndex + 1);
-
-  lightboxImage.src = photo.src;
-  lightboxImage.alt = `Visual diary photograph, frame ${lightboxIndex + 1} of ${roll.length}`;
-  lightboxTitle.textContent = `Frame ${displayFrame}`;
-  lightboxCount.textContent = `${displayFrame} / ${padFrame(roll.length)}`;
-  lightboxFilename.textContent = photo.filename;
-
-  const nextPhoto = roll[(lightboxIndex + 1) % roll.length];
-  const previousPhoto = roll[(lightboxIndex - 1 + roll.length) % roll.length];
-  [nextPhoto, previousPhoto].forEach((item) => {
-    const preload = new Image();
-    preload.src = item.src;
-  });
-}
-
-function changeLightboxImage(direction) {
-  lightboxIndex = (lightboxIndex + direction + roll.length) % roll.length;
-  updateLightbox();
-  scrollToFrame(lightboxIndex);
-}
-
-function closeLightbox() {
-  lightbox.classList.remove("is-open");
-  document.body.classList.remove("lightbox-open");
-
-  window.setTimeout(() => {
-    lightbox.hidden = true;
-    lightboxImage.removeAttribute("src");
-
-    if (lastFocusedElement instanceof HTMLElement) {
-      lastFocusedElement.focus();
-    }
-  }, 180);
-}
-
-filmViewport.addEventListener("scroll", queueActiveFrameUpdate, { passive: true });
-
-filmViewport.addEventListener("wheel", (event) => {
-  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
-    return;
-  }
-
-  const canMoveLeft = filmViewport.scrollLeft > 0;
-  const canMoveRight = filmViewport.scrollLeft < filmViewport.scrollWidth - filmViewport.clientWidth - 1;
-  const requestedDirectionAvailable = (event.deltaY < 0 && canMoveLeft) || (event.deltaY > 0 && canMoveRight);
-
-  if (requestedDirectionAvailable) {
-    event.preventDefault();
-    filmViewport.scrollLeft += event.deltaY;
-  }
-}, { passive: false });
-
-filmViewport.addEventListener("pointerdown", (event) => {
-  if (event.pointerType === "mouse" && event.button !== 0) {
-    return;
-  }
-
-  isPointerDown = true;
-  pointerStartX = event.clientX;
-  scrollStart = filmViewport.scrollLeft;
-  dragDistance = 0;
-  suppressNextClick = false;
-  pressedFrameIndex = event.target.closest(".film-frame")?.dataset.index ?? null;
-  filmViewport.classList.add("is-dragging");
-  filmViewport.setPointerCapture(event.pointerId);
-});
-
-filmViewport.addEventListener("pointermove", (event) => {
-  if (!isPointerDown) {
-    return;
-  }
-
-  const distance = event.clientX - pointerStartX;
-  dragDistance = Math.max(dragDistance, Math.abs(distance));
-  filmViewport.scrollLeft = scrollStart - distance;
-});
-
-function endPointerDrag(event) {
-  if (!isPointerDown) {
-    return;
-  }
-
-  isPointerDown = false;
-  const shouldOpenFrame = event.type === "pointerup" && dragDistance <= 7 && pressedFrameIndex !== null;
-  suppressNextClick = dragDistance > 7 || shouldOpenFrame;
-  filmViewport.classList.remove("is-dragging");
-
-  if (filmViewport.hasPointerCapture(event.pointerId)) {
-    filmViewport.releasePointerCapture(event.pointerId);
-  }
-
-  if (dragDistance > 7) {
-    scrollToFrame(findNearestFrame());
-  }
-
-  if (shouldOpenFrame) {
-    openLightbox(Number(pressedFrameIndex));
-  }
-
-  pressedFrameIndex = null;
-
-  if (suppressNextClick) {
-    window.setTimeout(() => {
-      suppressNextClick = false;
-    }, 120);
-  }
-}
-
-filmViewport.addEventListener("pointerup", endPointerDrag);
-filmViewport.addEventListener("pointercancel", endPointerDrag);
-
-filmViewport.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowLeft") {
-    event.preventDefault();
-    moveByFrame(-1);
-  }
-
-  if (event.key === "ArrowRight") {
-    event.preventDefault();
-    moveByFrame(1);
-  }
-
-  if (event.key === "Home") {
-    event.preventDefault();
-    scrollToFrame(0);
-  }
-
-  if (event.key === "End") {
-    event.preventDefault();
-    scrollToFrame(roll.length - 1);
-  }
-});
-
-filmTrack.addEventListener("click", (event) => {
-  const frame = event.target.closest(".film-frame");
-
-  if (!frame || suppressNextClick) {
-    event.preventDefault();
-    return;
-  }
-
-  openLightbox(Number(frame.dataset.index));
-});
-
-previousFrame.addEventListener("click", () => moveByFrame(-1));
-nextFrame.addEventListener("click", () => moveByFrame(1));
-shuffleRoll.addEventListener("click", reshuffleRoll);
-
-filmScrubber.addEventListener("input", (event) => {
-  scrollToFrame(Number(event.target.value), "auto");
-});
-
-lightboxPrevious.addEventListener("click", () => changeLightboxImage(-1));
-lightboxNext.addEventListener("click", () => changeLightboxImage(1));
-
-lightbox.addEventListener("click", (event) => {
-  if (event.target.closest("[data-close-lightbox]")) {
-    closeLightbox();
-  }
-});
-
-document.addEventListener("keydown", (event) => {
-  if (lightbox.hidden) {
-    return;
-  }
-
-  if (event.key === "Escape") {
-    closeLightbox();
-  }
-
-  if (event.key === "ArrowLeft") {
-    changeLightboxImage(-1);
-  }
-
-  if (event.key === "ArrowRight") {
-    changeLightboxImage(1);
-  }
-
-  if (event.key === "Tab") {
-    const focusable = [...lightbox.querySelectorAll("button:not([disabled])")];
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-});
-
-window.addEventListener("resize", () => {
-  scrollToFrame(activeIndex, "auto");
-});
-
-document.querySelector("#currentYear").textContent = String(new Date().getFullYear());
-renderRoll(shuffle(photos), Math.floor(Math.random() * photos.length));
+enableSwipe(cover, showFeature)
+enableSwipe(byId("full"), showPhoto)
+filter("All")

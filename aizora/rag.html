@@ -3,20 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f2eadb">
+  <meta name="theme-color" content="#faf9f5">
   <title>AIzora - RAG Without the Mystery</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20260716-mathfix2">
+  <link rel="stylesheet" href="reading.css">
+  <script defer src="comments.js"></script>
 </head>
 <body class="article-page blog-article enhanced-article rag-page">
   <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <nav aria-label="AIzora">
+    <a href="index.html">AIzora</a>
+    <a href="blog.html">Articles</a>
+    <a href="paper-summary.html">Paper notes</a>
+    <a href="map.html">Mind map</a>
+    <a href="#comments">Comments ↓</a>
+  </nav>
   <header class="compact-header article-masthead">
     <span class="eyebrow">Systems note / 01</span>
     <h1>RAG without the mystery</h1>
-    <p>Retrieval-augmented generation, explained as a small system you can inspect rather than a magic feature you switch on.</p>
+    <p>Follow a question from retrieval to a grounded answer, and see where the pipeline can go wrong.</p>
     <div class="article-meta-line">
       <span>18 min read</span>
       <span>LLM systems</span>
@@ -24,20 +33,12 @@
     </div>
   </header>
 
-  <nav>
-    <a href="index.html">Mind map</a>
-    <a href="blog.html" class="active">Blog library</a>
-    <a href="paper-summary.html">Paper notes</a>
-    <a href="../index.html">Portfolio</a>
-  </nav>
 
   <main class="rag-document">
     <section class="rag-intro">
       <span class="doc-label">RAG in one sentence</span>
       <p class="rag-lede">Find the right evidence first, then ask the language model to answer from that evidence.</p>
       <div class="doc-meta" aria-label="Article information">
-        <span>12 min read</span>
-        <span>LLM systems</span>
         <span>Updated Jul 2026</span>
       </div>
     </section>
@@ -283,6 +284,12 @@
     </article>
   </main>
 
+  <section class="discussion" id="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Comments</h2>
+    <p>Sign in on GitHub to leave a public comment. Replies appear here.</p>
+    <div id="replies" aria-live="polite"></div>
+    <a id="comment-link" href="https://github.com/cv-chaitali/cv-chaitali.github.io/issues" target="_blank" rel="noopener">Comment on GitHub ↗</a>
+  </section>
   <footer>AIzora / retrieval, grounding, and practical LLM systems</footer>
 
   <script src="article-interactions.js?v=20260716-mathfix2"></script>
