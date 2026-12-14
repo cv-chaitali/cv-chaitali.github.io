@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Forget-to-Focus: Targeted Unlearning for Domain Specialization in LLMs</title>
+  <meta name="description" content="Explore Forget-to-Focus, a two-stage approach to specializing LLMs through neuron-guided unlearning and supervised fine-tuning. Findings of EMNLP 2026.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/roboto-mono-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/roboto-mono-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="wave.js" defer></script>
+  <script src="method.js" defer></script>
+  <script src="page.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke-linejoin="round" d="M6 4.5v15l13-7.5Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 4v16M16 4v16"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zM14 2v6h6M8 12h8m-8 4h6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10q0 1 1 1h1"/></symbol>
+    <symbol id="sprig" viewBox="0 0 20 26"><path d="M17 25Q1 18 9 5" stroke-width=".9"/><path fill="currentColor" stroke="none" d="M8 7Q7 2 13 1Q13 5 8 7M6 12Q2 9 4 5Q7 7 6 12M7 12Q8 7 13 7Q12 11 7 12M7 18Q2 17 1 12Q6 13 7 18M8 17Q7 13 12 11Q12 15 8 17M12 22Q6 23 4 19Q9 18 12 22M12 21Q9 17 13 14Q15 18 12 21M18 25Q13 28 9 24Q14 22 18 25M17 24Q13 21 16 18Q19 20 17 24"/></symbol>
+  </svg>
+  <header>
+    <div class="bar">
+      <a class="logo" href="#overview" aria-label="Forget-to-Focus home"><img src="assets/mark.svg" width="36" height="36" alt="">F2F</a>
+      <nav aria-label="Main" id="nav">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <a class="acl" href="https://aclanthology.org/2026.findings-emnlp.952/" target="_blank" rel="noopener">ACL Anthology <svg><use href="#arrow"/></svg></a>
+      <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Navigation"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section id="overview">
+      <div class="intro">
+        <div class="venue"><svg><use href="#sprig"/></svg> Findings of EMNLP 2026 <svg><use href="#sprig"/></svg></div>
+        <h1>Forget-to-<em>Focus</em></h1>
+        <p class="subtitle">Targeted Unlearning for Domain Specialization in LLMs</p>
+        <div class="authors">
+          <a href="../index.html">Chaitali Bhattacharyya<sup>1</sup></a>
+          <a href="https://aclanthology.org/people/shinhyoung-jang/">Shinhyoung Jang<sup>2</sup></a>
+          <a href="https://aclanthology.org/people/seohyun-kim/">Seohyun Kim<sup>1</sup></a>
+          <a href="https://aclanthology.org/people/junyoung-lee-2082/">Junyoung Lee<sup>1</sup></a>
+          <a href="https://aclanthology.org/people/yeseong-kim/">Yeseong Kim<sup>1</sup></a>
+        </div>
+        <div class="affiliations"><span><sup>1</sup>Department of Electrical Engineering, POSTECH</span><span><sup>2</sup>AX, POSTECH</span></div>
+        <div class="actions">
+          <a class="button dark" href="https://aclanthology.org/2026.findings-emnlp.952.pdf" target="_blank" rel="noopener"><svg><use href="#file"/></svg>Read paper</a>
+          <a class="button watch" href="#walkthrough"><svg><use href="#play"/></svg>Watch method</a>
+        </div>
+      </div>
+      <div class="art">
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <div class="labels"><span>Generalist priors</span><span>Targeted unlearning</span><span>Domain focus</span></div>
+        <button id="motion" class="round" aria-label="Pause particle animation"><svg><use href="#pause"/></svg></button>
+      </div>
+    </section>
+
+    <section id="method" class="wrap block">
+      <div class="heading">
+        <div><p class="kicker">01 &nbsp; / &nbsp; Method</p><h2>A better <em>starting point</em></h2></div>
+        <p>F2F weakens general patterns that interfere with the target task before running ordinary supervised fine-tuning (SFT).</p>
+      </div>
+      <div class="player" id="walkthrough">
+        <div class="chapters" aria-label="Animation chapters" role="group">
+          <button aria-pressed="true"><span>01</span>Interference</button>
+          <button aria-pressed="false"><span>02</span>Selection</button>
+          <button aria-pressed="false"><span>03</span>Unlearning</button>
+          <button aria-pressed="false"><span>04</span>Fine-tuning</button>
+        </div>
+        <canvas id="landscape" role="img" aria-label="Animated schematic of Figure 1 and neuron-guided selection. The captions below describe each step."></canvas>
+        <div class="explain">
+          <div>
+            <h3>Why direct tuning can stall</h3>
+            <p>With direct SFT, the model has to learn the target task while overcoming conflicting patterns from pretraining. The dashed path shows how this can lead to a weaker solution.</p>
+          </div>
+          <div hidden>
+            <h3>Choosing what to forget</h3>
+            <p>Neuron-Guided Dataset Selection (NG-DS) ranks examples by how strongly they activate generalist neurons relative to domain neurons. High ratios enter the forget set.</p>
+          </div>
+          <div hidden>
+            <h3>Stage 1 · Weaken selected priors</h3>
+            <p>Gradient ascent raises the loss on the forget set. At the same time, gradient descent on a small set of domain examples helps preserve useful behavior. The checkpoint shifts to a new starting point.</p>
+          </div>
+          <div hidden>
+            <h3>Stage 2 · Learn the target domain</h3>
+            <p>Standard SFT now starts from the prepared checkpoint. The objective stays the same. On HumanEval, Qwen3-0.6B reaches 45.55% pass@1 with F2F, up from 31.71% with direct tuning.</p>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="round" id="toggle" aria-label="Pause walkthrough"><svg><use href="#pause"/></svg></button>
+          <input type="range" min="0" max="32" step=".01" value="0" aria-label="Walkthrough position">
+          <span id="clock">0:00 / 0:32</span>
+          <button id="restart" aria-label="Restart walkthrough"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+        </div>
+      </div>
+      <div class="note"><span>Adapted from Figure 1 and Section 3. Paths are schematic.</span><a href="assets/figure-1.png" data-zoom>Original figure <svg><use href="#arrow"/></svg></a></div>
+      <details>
+        <summary>How does NG-DS rank examples?</summary>
+        <div class="detail">
+          <p>The model generates 10,000 instruction–response pairs as a proxy for general behavior. We compare their activations with those from 500 target-domain examples. This works without access to the original pretraining corpus.</p>
+          <p>A neuron belongs to one group if it fires more than 1.5 times as often on that group’s examples. We exclude ambiguous neurons and select the six layers with the largest absolute difference in group sizes.</p>
+          <p>For each candidate, we divide its mean active fraction of generalist-dominant neurons by its mean active fraction of domain-dominant neurons plus 10<sup>−6</sup>. The highest ratios enter the forget set. We use 100 examples for Qwen3-0.6B and 1,000 for larger models.</p>
+        </div>
+      </details>
+    </section>
+    <section id="results" class="block">
+      <div class="wrap">
+        <div class="heading">
+          <div><p class="kicker">02 &nbsp; / &nbsp; Results</p><h2>Gains across <em>three domains</em></h2></div>
+          <p>F2F improves on direct SFT in all 18 comparisons in Table 2. On both coding benchmarks, it also leads every baseline across five models ranging from 0.6B to 72B parameters.</p>
+        </div>
+        <div class="chart-top">
+          <div class="switch" role="group" aria-label="Benchmark domain">
+            <button aria-pressed="true">Coding</button>
+            <button aria-pressed="false">Medical QA</button>
+            <button aria-pressed="false">Math</button>
+          </div>
+          <label>Compare with <select id="baseline"><option>Direct SFT</option><option>Base model</option><option>Unlearning only</option><option>GA + SFT</option><option>DAPT + SFT</option></select></label>
+        </div>
+        <div class="key"><span id="against">Direct SFT</span><span>F2F</span></div>
+        <div id="charts"></div>
+        <p id="finding" aria-live="polite"></p>
+        <p class="source" id="metric"></p>
+        <details>
+          <summary>Table 1 · All coding baselines</summary>
+          <div class="detail">
+            <label>Benchmark <select id="coding"><option>HumanEval</option><option>MBPP</option></select></label>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Table 1, coding results"><table id="table1"></table></div>
+            <p class="source">Pass@1 in percent. GA means gradient ascent on the forget set. GD adds gradient descent on the retain set. F2F uses both before SFT.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Table 2 · All cross-domain results</summary>
+          <div class="detail">
+            <label>Model <select id="model"><option>Qwen3-0.6B</option><option>LLaMA-3.1-8B-Instruct</option><option>LLaMA-2-13B</option></select></label>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Table 2, cross-domain results"><table id="table2"></table></div>
+            <p class="source">Coding uses pass@1. Medical QA and math use accuracy. All scores are percentages, with higher scores indicating better performance.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section id="analysis" class="block wrap">
+      <div class="heading">
+        <div><p class="kicker">03 &nbsp; / &nbsp; Analysis</p><h2>Is it just <em>more training?</em></h2></div>
+        <p>F2F still achieves the largest average coding gain when every method gets the same number of epochs. This suggests the choice of starting point matters.</p>
+      </div>
+      <div class="figures">
+        <figure>
+          <a href="assets/figure-5.png" data-zoom><img width="2652" height="972" src="assets/figure-5.png" alt="Coding gains over the base model under matched epoch budgets for Qwen3-0.6B and LLaMA-3.1-8B-Instruct." loading="lazy"></a>
+          <figcaption>Figure 5 · Improvements over the base model on MBPP and HumanEval. Qwen3-0.6B (left) runs for 13 epochs and LLaMA-3.1-8B-Instruct (right) for five.</figcaption>
+        </figure>
+        <button id="expand">Enlarge figure <svg><use href="#arrow"/></svg></button>
+      </div>
+      <details>
+        <summary>What changes inside the model?</summary>
+        <div class="detail"><p>On Qwen3-0.6B, mean generalist-dominant activation on the forget set falls from 0.232 to 0.205 after unlearning, then domain-dominant activation on target prompts rises from 0.622 to 0.651 during fine-tuning (Table 5).</p></div>
+      </details>
+      <details>
+        <summary>Training cost and limitations</summary>
+        <div class="detail"><p>NG-DS requires access to internal activations. The generalist proxy can be reused across domains for a given checkpoint, but each new backbone needs its own proxy.</p>
+        <p>For Qwen-2-72B with four A100 GPUs, F2F with 1,000 forget examples took 1.02 hours, including 0.82 hours for proxy generation and activation collection. Vanilla SFT took 0.14 hours. Peak memory rose from 55.9 to 59.1 GiB per GPU (Table 3).</p>
+        <p>General skills can still decline. For example, Qwen3-0.6B improved on BoolQ after F2F, while its PIQA accuracy fell from 67.5% to 64.0% (Table 11).</p></div>
+      </details>
+    </section>
+    <section id="citation" class="block">
+      <div class="wrap">
+        <div class="cite-title"><div><p class="kicker">04 &nbsp; / &nbsp; Citation</p><h2>Cite <em>Forget-to-Focus</em></h2></div>
+          <button class="button dark" id="copy-bib"><svg><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button>
+        </div>
+        <pre id="bib">@inproceedings{bhattacharyya-etal-2026-forget,
+  title = "Forget-to-Focus: Targeted Unlearning for Domain Specialization in {LLM}s",
+  author = "Bhattacharyya, Chaitali and Jang, Shinhyoung and Kim, Seohyun and Lee, Junyoung and Kim, Yeseong",
+  booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EMNLP} 2026",
+  month = oct,
+  year = "2026",
+  address = "Budapest, Hungary",
+  publisher = "Association for Computational Linguistics",
+  url = "https://aclanthology.org/2026.findings-emnlp.952/",
+  doi = "10.18653/2026.findings-emnlp.952",
+  pages = "20059--20085"
+}</pre>
+        <p class="source">Figures and results from <a href="https://aclanthology.org/2026.findings-emnlp.952/">Bhattacharyya et al., Findings of EMNLP 2026</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html">← Chaitali Bhattacharyya</a><a href="#overview">Back to top ↑</a></footer>
+  <dialog aria-label="Enlarged figure"><form method="dialog"><button aria-label="Close figure">×</button></form><div><img alt=""></div></dialog>
+</body>
+</html>
